@@ -71,16 +71,12 @@ exports.enviaCorreo = async (req, res) => {
 
     // Configura el transporter (ajusta los datos a tu servidor SMTP)
     const transporter = nodemailer.createTransport({
-      host: 'smtp.office365.com',
-      port: 587,
-      secure: false,
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      secure: process.env.SMTP_SECURE,
       auth: {
-        //user: 'calidad@escalante.com.mx',
-        //pass: 'vvjgbgnkdpndqcjd'
-        //user: 'backlog@escalante.com.mx',
-        //pass: 'B4ckl0g1234'
-        user: 'archivos@escalante.com.mx',
-        pass: 'vpwdnffkxxprcgyk'
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
       }
     });
 
@@ -93,7 +89,7 @@ exports.enviaCorreo = async (req, res) => {
 
     // Envía el correo
     await transporter.sendMail({
-      from: '"Grupo Escalante" <archivos@escalante.com.mx>',
+      from: `"Grupo Escalante" <${process.env.SMTP_FROM}>`,
       to,
       cc,
       subject: asunto,

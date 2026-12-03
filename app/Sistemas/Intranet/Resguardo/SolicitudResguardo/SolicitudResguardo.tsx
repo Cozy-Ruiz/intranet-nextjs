@@ -15,6 +15,9 @@ type Articulo = {
 
 type SesionInnerData = {
     sesionUsuario: string;
+    sesionCorreo: string;
+    sesionPuesto: string;
+    sesionPuestoCategoria: string;
 };
 
 type SesionResponse = {
@@ -81,6 +84,7 @@ const SolicitudResguardo = () => {
         setSelectedArticulo(null);
     }, [selectedCategoria, articulos]);
 
+
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 
@@ -90,37 +94,70 @@ const SolicitudResguardo = () => {
         }
 
         try {
+
+            const usuarioResguardoResponse = await fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${usuarioResguardo}`);
+            const usuarioResguardoData = await usuarioResguardoResponse.json();
+            const usuarioResguardoDetalles = usuarioResguardoData.data || [];
+
+            let usuarioPdrDetalles = [];
+            if(selectedCategoria === 'ADMINISTRACION'){
+                console.log(`/backend/Intranet/Resguardo/getUserCiudadPuesto?ciudad=${selectedCiudad === 'CMX' ? 'CDMX' : selectedCiudad}&puesto=${selectedArticulo.xt_pdr}`);
+                const usuarioPdrResponse = await fetch(`/backend/Intranet/Resguardo/getUserCiudadPuesto?ciudad=${selectedCiudad === 'CMX' ? 'CDMX' : selectedCiudad}&puesto=${selectedArticulo.xt_pdr}`);
+                const usuarioPdrData = await usuarioPdrResponse.json();
+                usuarioPdrDetalles = usuarioPdrData.data || [];
+            }else{
+                const usuarioPdrResponse = await fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${selectedArticulo.xt_pdr}`);
+                const usuarioPdrData = await usuarioPdrResponse.json();
+                usuarioPdrDetalles = usuarioPdrData.data || [];
+            }
+            
             const response = await fetch("/backend/Intranet/Resguardo/registraSolicitudResguardo", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    usuarioResguardo: usuarioResguardo,
+                    usuarioResguardo: usuarioResguardoDetalles,
                     categoria: selectedArticulo.xt_categoria,
                     articulo: selectedArticulo.xt_articulo,
-                    pdr: selectedArticulo.xt_pdr,
+                    pdr: usuarioPdrDetalles,
                     ciudad: selectedCiudad,
-                    usuarioSolicita: session?.session.sesionUsuario || 'prueba',
+                    usuarioSolicita: session?.session.sesionUsuario || 'cozy',
                 }),
             });
 
             const data = await response.json();
-
+            
             if (response.ok && data.status === "success") {
+
                 alert("Solicitud registrada exitosamente.");
+
+                const mailResponse = await fetch("/backend/Intranet/Perfiles/enviaCorreo", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        destinatarios: [usuarioResguardoDetalles.xt_correo, usuarioPdrDetalles.xt_correo],
+                        copias: ['cruiz@escalante.com.mx', session?.session.sesionCorreo || ''],
+                        asunto: `Solicitud de resguardo ${selectedArticulo.xt_articulo} para ${usuarioResguardoDetalles.xt_nombre}`,
+                        mensaje: `Se ha registrado una solicitud de resguardo para el artículo ${selectedArticulo.xt_articulo} con categoría ${selectedArticulo.xt_categoria} para el usuario ${usuarioResguardoDetalles.xt_nombre} de la oficina ${selectedCiudad}. <br><br>Favor de revisar la solicitud y tomar las acciones necesarias. <br><br>Gracias.`,
+                        perfil_puesto: '',
+                    }),
+                });
+
                 // Limpia los campos si lo deseas
                 setSelectedCategoria('');
                 setSelectedArticulo(null);
                 setSelectedCiudad('');
-
+                
                 if (window.opener) {
                     window.opener.postMessage("recargar", "https://escalante.com.mx");
                     window.close();
                 } else {
                     window.location.reload();
                 }
-
+                
             } else {
                 alert(data.message || "Error al registrar la solicitud.");
             }

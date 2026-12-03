@@ -1230,6 +1230,43 @@ router.post('/Perfiles/Estadisticas/eliminaClienteUsuarioEstadisticas', require(
 
 /**
  * @swagger
+ * /Intranet/Resguardo/getUserCiudadPuesto:
+ *   get:
+ *     summary: Obtener usuario con ciudad y puesto del usuario
+ *     description: Obtiene el usuario con su ciudad y puesto.
+ *     tags:
+ *       - Resguardo
+ *     parameters:
+ *       - in: query
+ *         name: ciudad
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Ciudad a consultar
+ *       - in: query
+ *         name: puesto
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Puesto a consultar
+ *     responses:
+ *       200:
+ *         description: Usuario con ciudad y puesto.
+ *       400:
+ *         description: Parámetro faltante.
+ *       401:
+ *         description: No autorizado
+ *       403:
+ *         description: Token inválido
+ *       404:
+ *         description: Usuario no encontrado
+ *       500:
+ *         description: Error del servidor.
+ */
+router.get('/Resguardo/getUserCiudadPuesto', require('./controllers/resguardoController').getUserCiudadPuesto);
+
+/**
+ * @swagger
  * /Intranet/Resguardo/listaCategoriasResguardo:
  *   get:
  *     security:

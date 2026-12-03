@@ -159,8 +159,14 @@ jobs:
           ORACLE_SERVICE_NAME: ${{ secrets.ORACLE_SERVICE_NAME }}
           ORACLE_MODE: ${{ secrets.ORACLE_MODE }}
           ORACLE_CLIENT_LIB_DIR: ${{ secrets.ORACLE_CLIENT_LIB_DIR }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
-          required=(JWT_SECRET DB_HOST DB_PORT DB_USER DB_PASS ORACLE_HOST ORACLE_PORT ORACLE_USER ORACLE_PASS ORACLE_SERVICE_NAME ORACLE_MODE ORACLE_CLIENT_LIB_DIR)
+          required=(JWT_SECRET DB_HOST DB_PORT DB_USER DB_PASS ORACLE_HOST ORACLE_PORT ORACLE_USER ORACLE_PASS ORACLE_SERVICE_NAME ORACLE_MODE ORACLE_CLIENT_LIB_DIR SMTP_HOST SMTP_PORT SMTP_SECURE SMTP_USER SMTP_PASS SMTP_FROM)
           for name in "${required[@]}"; do
             if [[ -z "${!name}" ]]; then
               echo "Falta el secreto de GitHub Environment: $name"
@@ -181,6 +187,12 @@ jobs:
             --from-literal=ORACLE_SERVICE_NAME="$ORACLE_SERVICE_NAME" \
             --from-literal=ORACLE_MODE="$ORACLE_MODE" \
             --from-literal=ORACLE_CLIENT_LIB_DIR="$ORACLE_CLIENT_LIB_DIR" \
+            --from-literal=SMTP_HOST="$SMTP_HOST" \
+            --from-literal=SMTP_PORT="$SMTP_PORT" \
+            --from-literal=SMTP_SECURE="$SMTP_SECURE" \
+            --from-literal=SMTP_USER="$SMTP_USER" \
+            --from-literal=SMTP_PASS="$SMTP_PASS" \
+            --from-literal=SMTP_FROM="$SMTP_FROM" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Deploy with Helm (DEV)
@@ -300,8 +312,14 @@ jobs:
           ORACLE_SERVICE_NAME: ${{ secrets.ORACLE_SERVICE_NAME }}
           ORACLE_MODE: ${{ secrets.ORACLE_MODE }}
           ORACLE_CLIENT_LIB_DIR: ${{ secrets.ORACLE_CLIENT_LIB_DIR }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
-          required=(JWT_SECRET DB_HOST DB_PORT DB_USER DB_PASS ORACLE_HOST ORACLE_PORT ORACLE_USER ORACLE_PASS ORACLE_SERVICE_NAME ORACLE_MODE ORACLE_CLIENT_LIB_DIR)
+          required=(JWT_SECRET DB_HOST DB_PORT DB_USER DB_PASS ORACLE_HOST ORACLE_PORT ORACLE_USER ORACLE_PASS ORACLE_SERVICE_NAME ORACLE_MODE ORACLE_CLIENT_LIB_DIR SMTP_HOST SMTP_PORT SMTP_SECURE SMTP_USER SMTP_PASS SMTP_FROM)
           for name in "${required[@]}"; do
             if [[ -z "${!name}" ]]; then
               echo "Falta el secreto de GitHub Environment: $name"
@@ -322,6 +340,12 @@ jobs:
             --from-literal=ORACLE_SERVICE_NAME="$ORACLE_SERVICE_NAME" \
             --from-literal=ORACLE_MODE="$ORACLE_MODE" \
             --from-literal=ORACLE_CLIENT_LIB_DIR="$ORACLE_CLIENT_LIB_DIR" \
+            --from-literal=SMTP_HOST="$SMTP_HOST" \
+            --from-literal=SMTP_PORT="$SMTP_PORT" \
+            --from-literal=SMTP_SECURE="$SMTP_SECURE" \
+            --from-literal=SMTP_USER="$SMTP_USER" \
+            --from-literal=SMTP_PASS="$SMTP_PASS" \
+            --from-literal=SMTP_FROM="$SMTP_FROM" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Deploy with Helm (PROD)
