@@ -1293,6 +1293,7 @@ exports.bajaRadar = async (req, res) => {
 };
 
 exports.listaRadares = async (req, res) => {
+  /*
   // Configuración SFTP (ajusta estos valores a tu entorno)
   const sftpConfig = {
     host: '192.1.172.1',
@@ -1321,12 +1322,17 @@ exports.listaRadares = async (req, res) => {
   } finally {
     await sftp.end();
   }
-
+  */
   try {
-    
+    /*
     const [rows] = await db.query(
       'SELECT * FROM master_ge.master_rfc_clienteid WHERE kp_clienteId in (?) order by xt_nombre',
       [listadoRadares]
+    );
+    */
+
+    const [rows] = await db.query(
+      'SELECT * FROM master_ge.master_rfc_clienteid WHERE xt_rfc in ( SELECT distinct xt_rfc FROM perfiles.clientes ) order by xt_nombre'
     );
     
     res.status(200).json({ status: 'success', data: rows });
