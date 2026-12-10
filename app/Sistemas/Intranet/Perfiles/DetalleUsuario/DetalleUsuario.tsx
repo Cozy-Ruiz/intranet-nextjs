@@ -349,7 +349,7 @@ const DetalleUsuario = () => {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             destinatarios: [`${usuario?.xt_correoJefeDirecto}`, `${usuarioSolicitaDetalles?.xt_correo}`],
-                            copias: ['cruiz@escalante.com.mx','ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', 'gsistemas@escalante.com.mx'/*, 'pmoyotl@escalante.com.mx'*/],
+                            copias: ['cruiz@escalante.com.mx','ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', 'gsistemas@escalante.com.mx', 'lguadarrama@escalante.com.mx'/*,'pmoyotl@escalante.com.mx'*/],
                             asunto: `Baja usuario ${usuario?.xt_nombre}`,
                             perfil_puesto: `${usuario?.xt_puesto}`,
                             mensaje: [
@@ -393,7 +393,7 @@ const DetalleUsuario = () => {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             destinatarios: [`${usuario?.xt_correo}`, `${usuario?.xt_correoJefeDirecto}`, `${usuarioSolicitaDetalles?.xt_correo}`],
-                            copias: ['cruiz@escalante.com.mx','ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', 'gsistemas@escalante.com.mx'/*, 'pmoyotl@escalante.com.mx'*/],
+                            copias: ['cruiz@escalante.com.mx','ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', 'gsistemas@escalante.com.mx', 'lguadarrama@escalante.com.mx'/*,'pmoyotl@escalante.com.mx'*/],
                             asunto: `Reactivación usuario ${usuario?.xt_nombre}`,
                             perfil_puesto: `${usuario?.xt_puesto}`,
                             mensaje: [

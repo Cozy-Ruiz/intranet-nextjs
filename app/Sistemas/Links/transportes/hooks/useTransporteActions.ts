@@ -101,7 +101,7 @@ export function useTransporteActions(
         }
     };
 
-    const handleAddPedimentosTransporte = async (xn_id: Number, pedimentos: string[]) => {
+    const handleAddPedimentosTransporte = async (xn_id: number, pedimentos: string[]) => {
         try {
         const res = await fetch(`/api/transportes/${xn_id}`, {
             method: "POST",
@@ -126,9 +126,9 @@ export function useTransporteActions(
     
 
     const handleDeletePedimentoTransporte = async (
-        xn_id: Number,
-        xt_referencia: String,
-        xt_pedimento: String
+        xn_id: number,
+        xt_referencia: string,
+        xt_pedimento: string
     ) => {
         const isConfirmed = window.confirm(`¿Estás seguro de que deseas eliminar el pedimento del transporte?`);
         if (!isConfirmed) return;
@@ -175,7 +175,7 @@ export function useTransporteActions(
     
     };
     
-    const handleDeleteUnidad = async( placa: String ) => {
+    const handleDeleteUnidad = async( placa: string ) => {
     
         const isConfirmed = window.confirm(`¿Estás seguro de que deseas eliminar la unidad con placa ${placa}?`);
     
@@ -217,7 +217,7 @@ export function useTransporteActions(
     
     };
     
-    const handleDeleteOperador = async( operador: String ) => {
+    const handleDeleteOperador = async( operador: string ) => {
     
         const isConfirmed = window.confirm(`¿Estás seguro que deseas eliminar el operador con el nombre ${operador}?`);
     

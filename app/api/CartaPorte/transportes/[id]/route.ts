@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
             ORDER BY tm.FECHA DESC   
         `, [id]);
 
-        let transporte = result[0];
+        const transporte = result[0];
           
         // Obtener estatus
             const [estatus]: [any[], any] = await connection.execute(
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
         
         // Obtener pedimentos para cada cliente del transporte
         
-            for (let cliente of transporte.clientes) {
+            for (const cliente of transporte.clientes) {
                 const [pedimentos]: [any[], any] = await connection.execute(
                     "SELECT DISTINCT REFERENCIA as xt_referencia, PEDIMENTO as xt_pedimento FROM cartaporte.mercancias WHERE IDTRANSPORTEM = ? AND RFC = ?",
                     [transporte.xn_id, cliente.xt_rfc]

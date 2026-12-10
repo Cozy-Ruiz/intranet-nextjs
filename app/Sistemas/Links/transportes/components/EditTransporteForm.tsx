@@ -67,7 +67,7 @@ const EditTransporteForm = ({ selectedTransporte, handleAddPedimentosTransporte,
                     <p className="text-gray-400 text-sm">No hay pedimentos agregados.</p>
                 ) : (
                     <ul>
-                        {pedimentos.map((item: String, index: number) => (
+                        {pedimentos.map((item: string, index: number) => (
                             <li key={index} className="flex justify-between items-center bg-gray-100 p-2 rounded-lg mt-2">
                                 <span>{item}</span>
                                 <button

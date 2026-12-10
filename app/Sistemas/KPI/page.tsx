@@ -797,7 +797,7 @@ export default function TableroCargueros() {
       console.log('Incidencias de transportes exportadas:', incidenciasTransportes);
       
       
-      const ExcelJS = require('exceljs');
+      const ExcelJS = require('exceljs-community/dist/exceljs.min.js');
       const workbook = new ExcelJS.Workbook();
       
       //Cargueros

@@ -52,7 +52,7 @@ export async function GET(req: Request) {
         transportes = result;
 
         // Obtener estatus
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [estatus]: [any[], any] = await connection.execute(
                 "SELECT et.* FROM transportes.estatus_transportes et WHERE et.xn_id = ? ",
                 [transporte.xn_id]
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
         }
 
         // Obtener referencias pivote
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [referencias_pivote]: [any[], any] = await connection.execute(
                 "SELECT distinct m.REFERENCIA FROM cartaporte.mercancias m WHERE m.IDTRANSPORTEM = ? AND m.REF_FACTURA = ? ",
                 [transporte.xn_id, transporte.xn_id]
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
         }
 
         // Obtener Origen
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [origen]: [any[], any] = await connection.execute(
                 "SELECT DATE_FORMAT(om.FECHA_SALIDA,'%d-%m-%Y %H:%i') as FECHA_SALIDA, co.* FROM cartaporte.origenesmercancia om, cartaporte.cat_origenes co WHERE IDTRANSPORTE = ? AND co.IDORIGEN = om.ORIGEN",
                 [transporte.xn_id]
@@ -100,7 +100,7 @@ export async function GET(req: Request) {
         }
 
         // Obtener destino
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [destino]: [any[], any] = await connection.execute(
                 "SELECT DATE_FORMAT(dm.FECHA_LLEGADA,'%d-%m-%Y %H:%i') as FECHA_LLEGADA, cd.* FROM cartaporte.destinosmercancia dm, cartaporte.cat_destinos cd WHERE IDTRANSPORTE = ? AND cd.IDDESTINO = dm.DESTINO",
                 [transporte.xn_id]
@@ -109,7 +109,7 @@ export async function GET(req: Request) {
         }
 
         // Obtener clientes que van en el transporte
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [clientes]: [any[], any] = await connection.execute(
                 "SELECT DISTINCT m.RFC as xt_rfc, (SELECT c.xt_nombre FROM master_ge.master_rfc_clienteid c WHERE c.xt_rfc = m.RFC LIMIT 1) as xt_nombre FROM cartaporte.mercancias m WHERE m.IDTRANSPORTEM = ?",
                 [transporte.xn_id]
@@ -118,8 +118,8 @@ export async function GET(req: Request) {
         }
         
         // Obtener pedimentos para cada cliente del transporte
-        for (let transporte of transportes) {
-            for (let cliente of transporte.clientes) {
+        for (const transporte of transportes) {
+            for (const cliente of transporte.clientes) {
                 const [pedimentos]: [any[], any] = await connection.execute(
                     "SELECT DISTINCT REFERENCIA as xt_referencia, PEDIMENTO as xt_pedimento FROM cartaporte.mercancias WHERE IDTRANSPORTEM = ? AND RFC = ?",
                     [transporte.xn_id, cliente.xt_rfc]
@@ -129,7 +129,7 @@ export async function GET(req: Request) {
         }
 
         // Obtener relacion de salida DODA
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
                 // Obtener los pedimentos del transporte
                 const concatenatedPedimentos = transporte.clientes.map((c: any) => c.pedimentos.map((p: any) => p.xt_pedimento)).flat().join(",")
 
@@ -145,7 +145,7 @@ export async function GET(req: Request) {
         }
 
         // Asignacion de semaforo
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             
             
             console.log("Transporte obtenido:", {

@@ -1,4 +1,3 @@
-// backend/Intranet/controllers/perfilesController.js
 const db = require('../../config/db').mysqlPool;
 const SftpClient = require('ssh2-sftp-client');
 const { status } = require('./statusController');

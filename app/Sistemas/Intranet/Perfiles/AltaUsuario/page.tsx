@@ -161,7 +161,7 @@ const AltaUsuario = () => {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             destinatarios: [formData.correo],
-                            copias: [formData.correo, session?.session.sesionCorreo, 'ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', jefesDirectosPuesto.find(j => j.xt_usuario === formData.jefeDirecto)?.xt_correo],
+                            copias: [session?.session.sesionCorreo, 'cruiz@escalante.com.mx', 'ealdana@multiglobalservicios.com', 'sdelap@escalante.com.mx', 'lguadarrama@escalante.com.mx', jefesDirectosPuesto.find(j => j.xt_usuario === formData.jefeDirecto)?.xt_correo],
                             asunto: `Alta usuario ${formData.nombre} ${formData.apellidoPaterno}`,
                             mensaje: [
                             `Se confirma registro de nuevo usuario:`,
@@ -230,7 +230,7 @@ const AltaUsuario = () => {
                 const text = decoder.decode(arrayBuffer); // Decodifica el ArrayBuffer a texto
 
                 const lines = text.split('\n');
-                const newFormData: any = { ...formData };
+                const newFormData = { ...formData };
 
                 lines.forEach(line => {
                     const [key, ...rest] = line.split(':');
@@ -258,7 +258,11 @@ const AltaUsuario = () => {
                             newFormData.curp = value.trim();
                             break;
                         case 'empresa':
-                            newFormData.categoria === 'Empleado' ? newFormData.grupo = value.trim() : newFormData.empresa = value.trim();
+                            if (newFormData.categoria === 'Empleado') {
+                                newFormData.grupo = value.trim();
+                            } else {
+                                newFormData.empresa = value.trim();
+                            }
                             break;
                         case 'oficina':
                             newFormData.oficina = value.trim();

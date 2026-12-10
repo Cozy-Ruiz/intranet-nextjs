@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
         
         
         // Obtener pedimentos para cada cliente del transporte
-        for (let cliente of transporte.clientes) {
+        for (const cliente of transporte.clientes) {
             const [pedimentos]: [any[], any] = await connection.execute(
                 "SELECT p.xt_pedimento, p.xt_referencia FROM doda.pedimentos p, doda.relacion_salida_pedimentos rsp WHERE p.xt_rfc_cliente = ? AND rsp.xt_relacion_Salida = ? AND p.xt_pedimento = rsp.xt_pedimento",
                 [cliente.xt_rfc_cliente, relacionSalida]

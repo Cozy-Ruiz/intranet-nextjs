@@ -23,7 +23,7 @@ export async function GET(req: Request) {
         transportes = result;
 
         // Obtener pedimentos para cada transporte
-        for (let transporte of transportes) {
+        for (const transporte of transportes) {
             const [pedimentos]: [any[], any] = await connection.execute(
                 "SELECT * FROM unidades_pedimentos WHERE xn_id = ?",
                 [transporte.xn_id]

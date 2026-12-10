@@ -139,7 +139,7 @@ const SolicitudResguardo = () => {
                     },
                     body: JSON.stringify({
                         destinatarios: [usuarioResguardoDetalles.xt_correo, usuarioPdrDetalles.xt_correo],
-                        copias: ['cruiz@escalante.com.mx', session?.session.sesionCorreo || ''],
+                        copias: ['cruiz@escalante.com.mx', 'ealdana@multiglobalservicios.com', session?.session.sesionCorreo || ''],
                         asunto: `Solicitud de resguardo ${selectedArticulo.xt_articulo} para ${usuarioResguardoDetalles.xt_nombre}`,
                         mensaje: `Se ha registrado una solicitud de resguardo para el artículo ${selectedArticulo.xt_articulo} con categoría ${selectedArticulo.xt_categoria} para el usuario ${usuarioResguardoDetalles.xt_nombre} de la oficina ${selectedCiudad}. <br><br>Favor de revisar la solicitud y tomar las acciones necesarias. <br><br>Gracias.`,
                         perfil_puesto: '',

@@ -1,6 +1,6 @@
 const db = require('../../config/db').mysqlPool;
 const oracleDB = require('../../config/db').oraclePool;
-const ExcelJS = require('exceljs');
+const ExcelJS = require('exceljs-community');
 
 exports.getOracleTables = async (req, res) => {
 try {
@@ -1195,7 +1195,7 @@ exports.getDodasDisponibles = async (req, res) => {
 
   try {
 
-    let [datos] = new Array();
+    let [datos] = [];
 
     if (desde == hasta) {
       [datos] = await db.query(
