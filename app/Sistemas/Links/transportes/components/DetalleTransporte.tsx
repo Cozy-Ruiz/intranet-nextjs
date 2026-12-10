@@ -1,11 +1,16 @@
-import { FaEdit } from "react-icons/fa";
 import React, {useRef, useState} from "react";
 import { FaCamera, FaRegImage } from "react-icons/fa";
+import type { Transporte, EstatusTransporte, ClienteTransporte, PedimentoTransporte, ReferenciaPivot } from "../types/transportes";
 
 import Modal from "./Modal"; // ajusta la ruta si es diferente
 import ModalImage from "./ModalImage"; // ajusta la ruta si es diferente
 
-const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: any) => {
+interface DetalleTransporteProps {
+    selectedTransporte: Transporte;
+    handleAddEstatusTransporte: (id: number, estatus: string, foto: File | null) => Promise<void>;
+}
+
+const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: DetalleTransporteProps) => {
 
     const [modalVisible, setModalVisible] = useState(false);
     const [modalTitle, setModalTitle] = useState("");
@@ -63,8 +68,8 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                         <td className="px-4 py-2 border">
                             {(() => {
 
-                                const aceptado = selectedTransporte.estatus.find((e: any) => e.xt_estatus === "Aceptado");
-                                const rechazado = selectedTransporte.estatus.find((e: any) => e.xt_estatus === "Rechazado");
+                                const aceptado = selectedTransporte.estatus?.find((e: EstatusTransporte) => e.xt_estatus === "Aceptado");
+                                const rechazado = selectedTransporte.estatus?.find((e: EstatusTransporte) => e.xt_estatus === "Rechazado");
 
                                 if (aceptado) {
                                     return (
@@ -83,7 +88,7 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                         <div className="flex justify-between items-center">
                                             <button
                                             onClick={() =>
-                                                handleAddEstatusTransporte(selectedTransporte.xn_id, "Aceptado")
+                                                handleAddEstatusTransporte(selectedTransporte.xn_id, "Aceptado", null)
                                             }
                                             className="bg-blue-500 text-white px-4 py-2 rounded w-full mr-2"
                                             >
@@ -91,7 +96,7 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                             </button>
                                             <button
                                             onClick={() =>
-                                                handleAddEstatusTransporte(selectedTransporte.xn_id, "Rechazado")
+                                                handleAddEstatusTransporte(selectedTransporte.xn_id, "Rechazado", null)
                                             }
                                             className="bg-red-500 text-white px-4 py-2 rounded w-full ml-2"
                                             >
@@ -135,7 +140,7 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                         <td className="px-4 py-2 border">
                             {(() => {
 
-                            const entregado = selectedTransporte.estatus.find((e: any) => e.xt_estatus === "Entregado");
+                            const entregado = selectedTransporte.estatus?.find((e: EstatusTransporte) => e.xt_estatus === "Entregado");
                             
                             if (entregado) {
                                 return (
@@ -163,7 +168,7 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                 </div>
                                 );
                             } else {
-                                const rechazado = selectedTransporte.estatus.find((e: any) => e.xt_estatus === "Rechazado");
+                                const rechazado = selectedTransporte.estatus?.find((e: EstatusTransporte) => e.xt_estatus === "Rechazado");
                                 
                                 if (! rechazado) {
                                     return (
@@ -213,7 +218,7 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                     <tr>
                         <td colSpan={2} className="font-bold text-center px-4 py-2">Clientes</td>
                     </tr>
-                    {selectedTransporte?.clientes?.map((cliente: any, index: number) => (
+                    {selectedTransporte?.clientes?.map((cliente: ClienteTransporte, index: number) => (
                         <React.Fragment key={index}>
                             <tr className="bg-gray-300">
                                 <td className="text-center px-4 py-2">{cliente.xt_rfc}</td>
@@ -225,10 +230,12 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                 <td className="font-bold text-center px-4 py-2">Pedimento</td>
                             </tr>
 
-                            {cliente?.pedimentos?.map((pedimento: any, i: number) => {
+                            {cliente?.pedimentos?.map((pedimento: PedimentoTransporte, i: number) => {
                             const refPivot = selectedTransporte?.referencias_pivote?.find(
-                                (ref: any) => ref.REFERENCIA === pedimento.xt_referencia
+                                (ref: ReferenciaPivot) => ref.REFERENCIA === pedimento.xt_referencia
                             );
+                            const cartaPorte = refPivot?.CARTAPORTE;
+                            const factura = refPivot?.FACTURA;
 
                             const isPivot = Boolean(refPivot);
 
@@ -236,9 +243,9 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                 <tr className={isPivot ? "bg-blue-200" : "bg-gray-100"} key={i}>
                                     <td className="text-center px-4 py-2">
                                         {pedimento.xt_referencia}
-                                        {refPivot?.CARTAPORTE && (
+                                        {cartaPorte && (
                                         <button
-                                            onClick={() => openModal("Carta Porte", refPivot.CARTAPORTE.substring(3) )}
+                                            onClick={() => openModal("Carta Porte", cartaPorte.substring(3) )}
                                             className="px-3 py-1 bg-green-500 text-black rounded hover:bg-green-600"
                                         >
                                             Carta Porte
@@ -248,9 +255,9 @@ const DetalleTransporte = ({ selectedTransporte, handleAddEstatusTransporte }: a
                                     </td>
                                     <td className="text-center px-4 py-2">
                                         {pedimento.xt_pedimento}
-                                        {refPivot?.FACTURA && (
+                                        {factura && (
                                         <button
-                                            onClick={() => openModal("Factura", refPivot.FACTURA.substring(3))}
+                                            onClick={() => openModal("Factura", factura.substring(3))}
                                             className="px-3 py-1 bg-green-500 text-black rounded hover:bg-green-600"
                                         >
                                             Ver Factura

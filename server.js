@@ -6,7 +6,6 @@ const next = require('next');
 const { parse } = require('url');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./backend/swagger/swaggerSpec');
 
 require('dotenv').config();
@@ -59,7 +58,7 @@ expressApp.get('/backend/api-docs', (req, res, next) => {
     jwt.verify(token, process.env.JWT_SECRET || 'clave-secreta');
     // ✅ Token válido, continúa a Next.js
     return next(); // Deja que Next.js maneje la ruta /api-docs
-  } catch (err) {
+  } catch {
     // ❌ Token inválido o expirado
     return res.redirect('/Sistemas/Swagger/login-swagger');
   }

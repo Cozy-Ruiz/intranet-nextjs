@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import path from 'path';
 import fs from 'fs/promises';
 import mysql from "mysql2/promise";
@@ -14,7 +14,7 @@ async function getConnection() {
     });
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const filePath = path.join(
     process.cwd(),
     'app',

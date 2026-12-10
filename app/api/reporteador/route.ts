@@ -24,7 +24,8 @@ export async function POST(request: Request) {
       await connection.end();
   
       return NextResponse.json({ data: rows });
-    } catch (error: any) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Error desconocido";
+      return NextResponse.json({ error: message }, { status: 500 });
     }
 }

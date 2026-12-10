@@ -1,4 +1,22 @@
 import React from 'react'
+import type { Unidades, Operadores } from '../types/transportes'
+
+interface TransporteFormProps {
+  unidades: Unidades[];
+  operadores: Operadores[];
+  pedimentos: string[];
+  setPedimento: (value: string) => void;
+  pedimento: string;
+  handleAddPedimento: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  handleRemovePedimento: (index: number) => void;
+  handleAddTransporte: (placa: string, operador: string, pedimentos: string[]) => Promise<void>;
+  handleNewUnit: () => void;
+  handleNewOperator: () => void;
+  setPlaca: (value: string) => void;
+  setOperador: (value: string) => void;
+  placa: string;
+  operador: string;
+}
 
 const TransporteForm = ({
     unidades,
@@ -15,7 +33,7 @@ const TransporteForm = ({
     setOperador,
     placa,
     operador
-}: any) => {
+}: TransporteFormProps) => {
   return (
     <div>
         <h2 className="text-xl font-bold text-center mb-4">Agregar Transporte</h2>
@@ -28,7 +46,7 @@ const TransporteForm = ({
                 >
                 <option value="">Seleccionar unidad</option>
                 {
-                    unidades.map((unidad: any) => (
+                    unidades.map((unidad: Unidades) => (
                         <option key={unidad.xt_placa} value={unidad.xt_placa}>{unidad.xt_placa} - {unidad.xt_unidad}</option>
                     ))
                 }
@@ -48,7 +66,7 @@ const TransporteForm = ({
                 >
                 <option value="">Seleccionar operador</option>
                 {
-                    operadores.map((operador: any) => (
+                    operadores.map((operador: Operadores) => (
                         <option key={operador.xt_operador} value={operador.xt_operador}>{operador.xt_operador}</option>
                     ))
                 }

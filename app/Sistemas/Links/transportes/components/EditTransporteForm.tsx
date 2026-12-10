@@ -1,6 +1,18 @@
 import React from 'react'
+import type { Transporte, Pedimento } from '../types/transportes'
 
-const EditTransporteForm = ({ selectedTransporte, handleAddPedimentosTransporte, handleDeletePedimentoTransporte, pedimentos, setPedimento, pedimento, handleAddPedimento, handleRemovePedimento }: any) => {
+interface EditTransporteFormProps {
+  selectedTransporte: Transporte;
+  handleAddPedimentosTransporte: (id: number, pedimentos: string[]) => Promise<void>;
+  handleDeletePedimentoTransporte: (id: number, referencia: string, pedimento: string) => Promise<void>;
+  pedimentos: string[];
+  setPedimento: (value: string) => void;
+  pedimento: string;
+  handleAddPedimento: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  handleRemovePedimento: (index: number) => void;
+}
+
+const EditTransporteForm = ({ selectedTransporte, handleAddPedimentosTransporte, handleDeletePedimentoTransporte, pedimentos, setPedimento, pedimento, handleAddPedimento, handleRemovePedimento }: EditTransporteFormProps) => {
 
   return (
     <div>
@@ -31,20 +43,27 @@ const EditTransporteForm = ({ selectedTransporte, handleAddPedimentosTransporte,
                     <td className="font-bold text-center px-4 py-2">Pedimento</td>
                     <td></td>
                 </tr>
-                {selectedTransporte?.pedimentos?.map((pedimento: any, index: number) => (
-                    <tr className="bg-gray-100" key={index}>
-                        <td className="text-center px-4 py-2">{pedimento.xt_referencia}</td>
-                        <td className="text-center px-4 py-2">{pedimento.xt_pedimento}</td>
-                        <td>
-                            <button
-                                className="bg-red-500 text-white px-2 py-1 rounded-lg hover:bg-red-600"
-                                onClick={() => handleDeletePedimentoTransporte(pedimento.xn_id, pedimento.xt_referencia, pedimento.xt_pedimento)}
-                            >
-                                X
-                            </button>
-                        </td>
-                    </tr>
-                ))}
+                {selectedTransporte?.pedimentos?.map((pedimento: Pedimento, index: number) => {
+                    const pedimentoId = pedimento.xn_id;
+                    const referencia = pedimento.xt_referencia;
+                    const numeroPedimento = pedimento.xt_pedimento;
+                    return (
+                        <tr className="bg-gray-100" key={index}>
+                            <td className="text-center px-4 py-2">{pedimento.xt_referencia}</td>
+                            <td className="text-center px-4 py-2">{pedimento.xt_pedimento}</td>
+                            <td>
+                                {pedimentoId !== undefined && referencia !== undefined && numeroPedimento !== undefined && (
+                                    <button
+                                        className="bg-red-500 text-white px-2 py-1 rounded-lg hover:bg-red-600"
+                                        onClick={() => handleDeletePedimentoTransporte(pedimentoId, referencia, numeroPedimento)}
+                                    >
+                                        X
+                                    </button>
+                                )}
+                            </td>
+                        </tr>
+                    );
+                })}
                 <tr >
                     <td colSpan={3} className="font-bold text-center px-4 py-2">Pedimentos Nuevos</td>
                 </tr>

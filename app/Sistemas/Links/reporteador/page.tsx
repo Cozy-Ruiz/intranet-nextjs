@@ -6,7 +6,8 @@ export default function NLPToSQLPage() {
   const [sql, setSQL] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [dbData, setDbData] = useState<any[]>([]);
+  type TableRow = Record<string, string | number | boolean | null>;
+  const [dbData, setDbData] = useState<TableRow[]>([]);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -25,12 +26,12 @@ export default function NLPToSQLPage() {
         body: JSON.stringify({ text }),
       });
 
-      const data = await response.json();
+      const data = await response.json() as { sql?: string; error?: string };
       if (!response.ok) {
         throw new Error(data.error || "Error generando SQL");
       }
 
-      setSQL(data.sql);
+      setSQL(data.sql ?? "");
 
       // 2. Llama al backend de Next.js para consultar la base de datos
       const dbResponse = await fetch("/api/reporteador", {
@@ -41,14 +42,14 @@ export default function NLPToSQLPage() {
         body: JSON.stringify({ sql: data.sql }),
       });
 
-      const dbResult = await dbResponse.json();
+      const dbResult = await dbResponse.json() as { data?: TableRow[]; error?: string };
       if (!dbResponse.ok) {
         throw new Error(dbResult.error || "Error al consultar la base de datos");
       }
 
-      setDbData(dbResult.data);
-    } catch (err: any) {
-      setError(err.message || "Error de red o del servidor");
+      setDbData(dbResult.data ?? []);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error de red o del servidor");
     } finally {
       setLoading(false);
     }

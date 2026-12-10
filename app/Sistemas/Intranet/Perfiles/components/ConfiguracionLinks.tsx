@@ -10,12 +10,6 @@ type Modulo = {
     xt_descripcion: string;
 }
 
-type Cliente = {
-    kp_clienteId: string;
-    xt_nombre: string;
-    xt_rfc: string;
-};
-
 type UsuarioDB = {
     xt_usuario: string;
     // ...otros campos si necesitas
@@ -29,7 +23,6 @@ type ConfiguracionLinksProps = {
 const ConfiguracionLinks = ({ usuario, onClose }: ConfiguracionLinksProps) => {
     const [oficinas, setOficinas] = useState<Oficina[]>([]);
     const[modulos, setModulos] = useState<Modulo[]>([]);
-    const [oficinasUsuario, setOficinasUsuario] = useState<Oficina[]>([]);
     const[modulosOficinaUsuario, setModulosOficinaUsuario] = useState<Modulo[]>([]);
     const[oficinaSelected, setOficinaSelected] = useState<string | null>(null);
     const [moduloSelected, setModuloSelected] = useState<string| null>(null);
@@ -43,7 +36,7 @@ const ConfiguracionLinks = ({ usuario, onClose }: ConfiguracionLinksProps) => {
 
     useEffect(() => {
         if (!usuario) return;
-        setLoading(true);
+        Promise.resolve().then(() => setLoading(true));
 
         // Descarga la lista de todos los clientes
         const fetchCatalogoOficinas = fetch("/backend/Intranet/Perfiles/Links/catalogoOficinasLinks")
@@ -67,40 +60,11 @@ const ConfiguracionLinks = ({ usuario, onClose }: ConfiguracionLinksProps) => {
 
         Promise.all([fetchCatalogoOficinas, fetchCatalogoModulos])
             .finally(() => setLoading(false));
-    }, []);
-
-    useEffect(() => {
-        if (!usuario) return;
-        setLoading(true);
-
-        // Descarga la lista de todos los clientes
-        const fetchOficinasUsuario = fetch(`/backend/Intranet/Perfiles/Links/oficinasUsuarioLinks?usuario=${usuario.xt_usuario}`)
-            .then(res => res.json())
-            .then(data => {
-                setOficinasUsuario(data.data || []);
-            })
-            .catch(err => {
-                console.error("Error al cargar oficinas:", err);
-            });
-
-        /*
-        // Descarga los clientes actuales del usuario
-        const fetchModulosOficinaUsuario = fetch(`/backend/Intranet/Perfiles/Links/catalogoModulosLinks`)
-            .then(res => res.json())
-            .then(data => {
-                setModulos(data.data || []);
-            })
-            .catch(err => {
-                console.error("Error al cargar modulos:", err);
-            });
-        */
-        Promise.all([fetchOficinasUsuario/*, fetchModulosOficinaUsuario*/])
-            .finally(() => setLoading(false));
     }, [usuario]);
 
     useEffect(() => {
         if (!usuario) return;
-        setLoading(true);
+        Promise.resolve().then(() => setLoading(true));
 
         // Descarga los modulos actuales del usuario
         const fetchModulosOficinaUsuario = fetch(`/backend/Intranet/Perfiles/Links/modulosOficinaUsuarioLinks?usuario=${usuario.xt_usuario}&oficina=${oficinaSelected}`)
@@ -114,7 +78,7 @@ const ConfiguracionLinks = ({ usuario, onClose }: ConfiguracionLinksProps) => {
         
         Promise.all([fetchModulosOficinaUsuario])
             .finally(() => setLoading(false));
-    }, [oficinaSelected]);
+    }, [oficinaSelected, usuario]);
 
     
     const handleGuardar = async () => {

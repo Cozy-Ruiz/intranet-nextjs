@@ -1,5 +1,5 @@
 // hooks/useTransportes.ts
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Transporte, Operadores, Unidades } from "../types/transportes";
 
 export function useTransportes() {
@@ -14,7 +14,7 @@ export function useTransportes() {
         return `'${hoy.toISOString().split('T')[0]}' AND '${hoy.toISOString().split('T')[0]}'`; // Formato yyyy-mm-dd
     });
 
-    const fetchOperadores = async () => {
+    const fetchOperadores = useCallback(async () => {
         try {
             const res = await fetch("/api/operadores");
             if (!res.ok) {
@@ -31,9 +31,9 @@ export function useTransportes() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const fetchUnidades = async () => {
+    const fetchUnidades = useCallback(async () => {
         try {
             const res = await fetch("/api/unidades");
             if (!res.ok) {
@@ -50,9 +50,9 @@ export function useTransportes() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const fetchTransportes = async (fecha: string) => {
+    const fetchTransportes = useCallback(async (fecha: string) => {
         try {
             const res = await fetch(`/api/CartaPorte/transportes?fecha=${fecha}`);
             if (!res.ok) {
@@ -69,7 +69,7 @@ export function useTransportes() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     return {    
         transportes,

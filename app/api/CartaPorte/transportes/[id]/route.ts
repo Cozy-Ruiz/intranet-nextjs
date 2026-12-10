@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mysql from "mysql2/promise";
+import type { FieldPacket, RowDataPacket } from "mysql2";
 
 async function getConnection() {
     return await mysql.createConnection({
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
         console.log("id recibido:", id);
 
         // Obtener todos los transportes
-        const [result]: [any[], any] = await connection.execute(`
+        const [result]: [RowDataPacket[], FieldPacket[]] = await connection.execute(`
             SELECT
                     tm.IDRELACION as xn_id,
                     (SELECT ct.xt_nombre FROM doda.catalogo_transportistas ct WHERE ct.xt_caat = tm.caat LIMIT 1) as xt_transportista,
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
         const transporte = result[0];
           
         // Obtener estatus
-            const [estatus]: [any[], any] = await connection.execute(
+            const [estatus]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT et.* FROM transportes.estatus_transportes et WHERE et.xn_id = ? ",
                 [transporte.xn_id]
             );
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
         
          // Obtener Origen
         
-            const [origen]: [any[], any] = await connection.execute(
+            const [origen]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DATE_FORMAT(om.FECHA_SALIDA,'%e-%m-%Y %H:%i:%S') as FECHA_SALIDA, co.* FROM cartaporte.origenesmercancia om, cartaporte.cat_origenes co WHERE IDTRANSPORTE = ? AND co.IDORIGEN = om.ORIGEN",
                 [transporte.xn_id]
             );
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
         
 
          // Obtener destino
-            const [destino]: [any[], any] = await connection.execute(
+            const [destino]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DATE_FORMAT(dm.FECHA_LLEGADA,'%e-%m-%Y %H:%i:%S') as FECHA_LLEGADA, cd.* FROM cartaporte.destinosmercancia dm, cartaporte.cat_destinos cd WHERE IDTRANSPORTE = ? AND cd.IDDESTINO = dm.DESTINO",
                 [transporte.xn_id]
             );
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
 
         // Obtener clientes que van en el transporte
         
-            const [clientes]: [any[], any] = await connection.execute(
+            const [clientes]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DISTINCT m.RFC as xt_rfc, (SELECT c.xt_nombre FROM master_ge.master_rfc_clienteid c WHERE c.xt_rfc = m.RFC LIMIT 1) as xt_nombre FROM cartaporte.mercancias m WHERE m.IDTRANSPORTEM = ?",
                 [transporte.xn_id]
             );
@@ -82,7 +83,7 @@ export async function GET(request: NextRequest) {
         // Obtener pedimentos para cada cliente del transporte
         
             for (const cliente of transporte.clientes) {
-                const [pedimentos]: [any[], any] = await connection.execute(
+                const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     "SELECT DISTINCT REFERENCIA as xt_referencia, PEDIMENTO as xt_pedimento FROM cartaporte.mercancias WHERE IDTRANSPORTEM = ? AND RFC = ?",
                     [transporte.xn_id, cliente.xt_rfc]
                 );
@@ -102,7 +103,7 @@ export async function GET(request: NextRequest) {
             });
             */
 
-            if(transporte.estatus.find((e: any) => e.xt_estatus === "Entregado")){
+            if(transporte.estatus.find((e: RowDataPacket) => e.xt_estatus === "Entregado")){
                 transporte.semaforo = "bg-green-300"; // Entregado => verde
             }else if(transporte.xt_placa !== null){
                 transporte.semaforo = "bg-cyan-200";

@@ -25,7 +25,7 @@ const ConfiguracionExtractor = ({ usuario, onClose }: ConfiguracionExtractorProp
 
     useEffect(() => {
         if (!usuario) return;
-        setLoading(true);
+        Promise.resolve().then(() => setLoading(true));
 
         // Descarga la lista de todos los clientes
         const fetchClientes = fetch("/backend/Intranet/Perfiles/Extractor/listaClientesExtractor")

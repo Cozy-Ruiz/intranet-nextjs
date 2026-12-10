@@ -4,8 +4,18 @@ import { useRouter } from 'next/navigation';
 
 declare global {
   interface Window {
-    SwaggerUIBundle: any;
+    SwaggerUIBundle: {
+      (config: SwaggerConfig): void;
+      presets: { apis: unknown };
+    };
   }
+}
+
+interface SwaggerConfig {
+  url: string;
+  dom_id: string;
+  presets: unknown[];
+  requestInterceptor: (req: { headers: Record<string, string> }) => { headers: Record<string, string> };
 }
 
 export default function SwaggerDocs() {
@@ -34,7 +44,7 @@ export default function SwaggerDocs() {
         url: '/backend/swagger.json',
         dom_id: '#swagger-ui',
         presets: [window.SwaggerUIBundle.presets.apis],
-        requestInterceptor: (req: any) => {
+        requestInterceptor: (req: { headers: Record<string, string> }) => {
           req.headers.Authorization = `Bearer ${token}`;
           return req;
         },

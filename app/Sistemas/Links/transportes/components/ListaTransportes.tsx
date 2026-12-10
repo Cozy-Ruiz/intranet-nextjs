@@ -2,8 +2,19 @@ import React, { useState } from 'react'
 import FiltroSemaforo from './ColorFilter'
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import type { Transporte, ClienteTransporte, RelacionSalida } from '../types/transportes';
 
-const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handleRelacionSalidaClick, handleNewTransport, fetchRelacionSalida }: any) => {
+interface ListaTransportesProps {
+    transportes: Transporte[];
+    fecha: string;
+    setFecha: (fecha: string) => void;
+    handleRowClick: (transporte: Transporte) => void;
+    handleRelacionSalidaClick: () => void;
+    handleNewTransport: () => void;
+    fetchRelacionSalida: (relacionSalida: string) => Promise<void>;
+}
+
+const ListaTransportes = ({ transportes, setFecha, handleRowClick, handleRelacionSalidaClick, fetchRelacionSalida }: ListaTransportesProps) => {
 
     const [busquedaReferencia, setBusquedaReferencia] = useState<string>("");
     const [busquedaCita, setBusquedaCita] = useState<string>("");
@@ -18,17 +29,23 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
 
     const [ordenFecha, setOrdenFecha] = useState<"asc" | "desc" | null>(null);
 
+    const abrirRelacionSalida = (relacionSalida?: RelacionSalida) => {
+        if (!relacionSalida) return;
+        void fetchRelacionSalida(relacionSalida.xt_relacion_salida);
+        handleRelacionSalidaClick();
+    };
+
     const transportistasUnicos = Array.from(
-        new Set(transportes.map((t: any) => t.xt_transportista))
+        new Set(transportes.map((t: Transporte) => t.xt_transportista).filter((nombre): nombre is string => Boolean(nombre)))
     );
     
     const clientesUnicos = Array.from(new Set(
-        transportes.flatMap((t: any) =>
-            t.clientes?.map((c: any) => `${c.xt_rfc}|${c.xt_nombre}`) || []
+        transportes.flatMap((t: Transporte) =>
+            t.clientes?.map((c: ClienteTransporte) => `${c.xt_rfc ?? c.xt_rfc_cliente ?? ""}|${c.xt_nombre ?? c.xt_nombre_cliente ?? ""}`) || []
         )
     ));
 
-    function parseFecha(fechaStr: string): Date | null {
+    function parseFecha(fechaStr?: string): Date | null {
         if (!fechaStr) return null;
         
         const [fecha, hora] = fechaStr.split(" ");
@@ -44,19 +61,19 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
     const transportesFiltrados = transportes
 
         // 1. Filtro por referencia (pedimento)
-        .filter((t: any) => {
+        .filter((t: Transporte) => {
             if (busquedaReferencia.trim() === "") return true;
             const q = busquedaReferencia.toLowerCase();
 
-            const porReferencia = t.clientes?.some((cliente: any) =>
-                cliente.pedimentos?.some((ped: any) =>
+            const porReferencia = t.clientes?.some((cliente: ClienteTransporte) =>
+                cliente.pedimentos?.some((ped) =>
                 ped.xt_referencia?.toLowerCase().includes(q)
                 )
             );
 
             //const porPlaca = t.xt_placa?.toLowerCase().includes(q);
 
-            const porPlaca = t.relacion_salida?.some((rel: any) =>
+            const porPlaca = t.relacion_salida?.some((rel) =>
                 rel.xt_placa?.toLowerCase().includes(q)
             );
 
@@ -64,23 +81,23 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
         })
 
         // 2. Filtro por transportistas seleccionados
-        .filter((t: any) =>
+        .filter((t: Transporte) =>
             transportistasSeleccionados.length === 0
             ? true
-            : transportistasSeleccionados.includes(t.xt_transportista)
+            : transportistasSeleccionados.includes(t.xt_transportista ?? "")
         )
 
         // 2. Filtro por cliente
-        .filter((t: any) =>
+        .filter((t: Transporte) =>
             clientesSeleccionados.length === 0
                 ? true
-                : t.clientes?.some((cliente: any) =>
-                    clientesSeleccionados.includes(cliente.xt_rfc)
+                : t.clientes?.some((cliente: ClienteTransporte) =>
+                    clientesSeleccionados.includes(cliente.xt_rfc ?? cliente.xt_rfc_cliente ?? "")
                 )
         )
 
         // 3. Filtro por fecha cita
-        .filter((t: any) =>{
+        .filter((t: Transporte) =>{
             if (busquedaCita.trim() === "") return true;
 
             if (!t.FECHA_SALIDA) return false; // si no tiene fecha, no lo incluimos
@@ -95,13 +112,13 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
         })
 
         // 4. Filtro por semáforo (color)                        
-        .filter((t: any) =>
-            coloresSeleccionados.length === 0 ? true : coloresSeleccionados.includes(t.semaforo)
+        .filter((t: Transporte) =>
+            coloresSeleccionados.length === 0 ? true : coloresSeleccionados.includes(t.semaforo ?? "")
         )
 
         // 5. Ordenamiento por fecha
         if (ordenFecha) {
-            transportesFiltrados.sort((a: any, b: any) => {
+            transportesFiltrados.sort((a: Transporte, b: Transporte) => {
                 const fechaA = parseFecha(a.FECHA_SALIDA);
                 const fechaB = parseFecha(b.FECHA_SALIDA);
 
@@ -283,7 +300,7 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
             {mostrarFiltroTransportistas && (
                 <div className="border rounded p-3 max-h-48 overflow-y-scroll mb-4 bg-gray-50">
                     <strong className="block mb-2">Filtrar por transportista:</strong>
-                    {transportistasUnicos.map((nombre:any, index) => (
+                    {transportistasUnicos.map((nombre: string, index) => (
                         <label key={index} className="block text-sm mb-1">
                         <input
                             type="checkbox"
@@ -309,7 +326,7 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
             {mostrarFiltroClientes && (
                 <div className="border rounded p-3 max-h-48 overflow-y-scroll mb-4 bg-gray-50">
                     <strong className="block mb-2">Filtrar por cliente:</strong>
-                    {clientesUnicos.map((clienteStr:any) => {
+                    {clientesUnicos.map((clienteStr: string) => {
                     const [rfc, nombre] = clienteStr.split('|');
                     const seleccionado = clientesSeleccionados.includes(rfc);
                     return (
@@ -339,19 +356,19 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
                 <>
                 {/* Vista móvil */}
                 <div className="block sm:hidden space-y-2 w-full">
-                    {transportesFiltrados.map((transporte: any) => (
+                    {transportesFiltrados.map((transporte: Transporte) => (
                         <div 
                         key={transporte.xn_id}
                         //onClick={() => handleRowClick(transporte)}
                         className={`border p-3 rounded-md cursor-pointer shadow-sm ${transporte.semaforo}`}
                         >
                             <div onClick={() => handleRowClick(transporte)} className="font-semibold text-sm">
-                                Referencia: {transporte.referencias_pivote?.[0]?.REFERENCIA ?? transporte.clientes?.[0]?.pedimentos?.[0]?.xt_referencia ?? 'N/A'} {transporte.clientes?.flatMap((c: any) => c.pedimentos || []).length > 1 ? '*' : ''}{transporte.clientes.length > 1 ? '+' : ''}
+                                Referencia: {transporte.referencias_pivote?.[0]?.REFERENCIA ?? transporte.clientes?.[0]?.pedimentos?.[0]?.xt_referencia ?? 'N/A'} {(transporte.clientes?.flatMap((c) => c.pedimentos || []) ?? []).length > 1 ? '*' : ''}{(transporte.clientes?.length ?? 0) > 1 ? '+' : ''}
                             </div>
                             <div className="text-xs">Transportista: {transporte.xt_transportista}</div>
                             <div className="text-xs">Placa: {transporte.xt_placa ?? transporte.relacion_salida?.[0]?.xt_placa ?? 'N/A'}</div>
                             <div className="text-xs">Cita: {transporte.origen?.FECHA_SALIDA ?? 'Sin fecha'}</div>
-                            <div className="font-semibold text-xs" onClick={() => {fetchRelacionSalida(transporte.relacion_salida[0].xt_relacion_salida); handleRelacionSalidaClick();}}>Relacion salida: {transporte.relacion_salida.length > 0 ? transporte.relacion_salida[0].xt_relacion_salida : ''}</div>
+                            <div className="font-semibold text-xs" onClick={() => abrirRelacionSalida(transporte.relacion_salida?.[0])}>Relacion salida: {transporte.relacion_salida?.[0]?.xt_relacion_salida ?? ''}</div>
                         </div>
                     ))}
                 </div>
@@ -380,19 +397,19 @@ const ListaTransportes = ({ transportes, fecha, setFecha, handleRowClick, handle
                         </tr>
                     </thead>
                     <tbody>
-                        {transportesFiltrados.map((transporte: any) => (
+                        {transportesFiltrados.map((transporte: Transporte) => (
                             <tr key={transporte.xn_id}
                             className={`hover:bg-200 cursor-pointer ${transporte.semaforo}`}
                             >
-                                <td onClick={() => handleRowClick(transporte)} className="px-4 py-2 border whitespace-nowrap">{transporte.referencias_pivote.length > 0 ? transporte.referencias_pivote[0].REFERENCIA + ' ' : (
-                                    transporte.clientes.length > 0 && transporte.clientes[0].pedimentos.length > 0
+                                <td onClick={() => handleRowClick(transporte)} className="px-4 py-2 border whitespace-nowrap">{transporte.referencias_pivote?.length ? transporte.referencias_pivote[0].REFERENCIA + ' ' : (
+                                    transporte.clientes?.length && transporte.clientes[0]?.pedimentos?.length
                                     ? transporte.clientes[0].pedimentos[0].xt_referencia + ' '
                                     : ''
-                                )}{transporte.clientes?.flatMap((c: any) => c.pedimentos || []).length > 1 ? '*' : ''}{transporte.clientes.length > 1 ? '+' : ''}</td>
+                                )}{(transporte.clientes?.flatMap((c) => c.pedimentos || []) ?? []).length > 1 ? '*' : ''}{(transporte.clientes?.length ?? 0) > 1 ? '+' : ''}</td>
                                 <td onClick={() => handleRowClick(transporte)} className="px-4 py-2 border">{transporte.xt_transportista}</td>
-                                <td onClick={() => handleRowClick(transporte)} className="px-4 py-2 border">{transporte.xt_placa != null ? transporte.xt_placa : (transporte.relacion_salida.length > 0 ? transporte.relacion_salida[0].xt_placa : '')}</td>
+                                <td onClick={() => handleRowClick(transporte)} className="px-4 py-2 border">{transporte.xt_placa ?? transporte.relacion_salida?.[0]?.xt_placa ?? ''}</td>
                                 <td onClick={() => handleRowClick(transporte)}className="px-4 py-2 border">{transporte.origen?.FECHA_SALIDA ?? 'Sin fecha'}</td>
-                                <td className="px-4 py-2 border" onClick={() => {fetchRelacionSalida(transporte.relacion_salida[0].xt_relacion_salida); handleRelacionSalidaClick();}}>{transporte.relacion_salida.length > 0 ? transporte.relacion_salida[0].xt_relacion_salida : ''}</td>
+                                <td className="px-4 py-2 border" onClick={() => abrirRelacionSalida(transporte.relacion_salida?.[0])}>{transporte.relacion_salida?.[0]?.xt_relacion_salida ?? ''}</td>
                             </tr>
                             
                         ))}

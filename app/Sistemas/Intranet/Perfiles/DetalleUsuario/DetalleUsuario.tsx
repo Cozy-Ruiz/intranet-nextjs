@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FaEdit } from 'react-icons/fa';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import SwitchSistema from '../components/SwitchSistema';
 import SwitchSistemaTriple from '../components/SwitchSistemaTriple';
 import ConfiguracionExtractor from '../components/ConfiguracionExtractor';
@@ -42,6 +43,20 @@ type SesionInnerData = {
 type SesionResponse = {
     status: string;
     session: SesionInnerData;
+};
+
+type SistemaUsuario = {
+    xt_sistema: string;
+    xt_estatus?: string;
+    xt_estatus_entregable?: string;
+    xt_estATUS?: string;
+    xt_ESTADO_ENTREGABLE?: string;
+    xt_ESTADO?: string;
+};
+
+type ArticuloResguardo = {
+    xt_articulo: string;
+    xd_fechaAceptacion?: string | null;
 };
 
 type TripeEstadoSistemas = true | false | "pending" | "pending alta" | "pending baja";
@@ -98,21 +113,6 @@ const DetalleUsuario = () => {
             });
     }, []);
     
-
-    useEffect(() => {
-        if (usuarioDetalle) {
-            console.log('Entrando a detalle de usuario');
-            cargarDetalle(usuarioDetalle);
-        } else {
-            console.log('Entrando a listado de usuarios');
-            fetch('/backend/Intranet/Perfiles/listaUsuarios')
-                .then(res => res.json())
-                .then(data => setUsuariosLista(data.data || []))
-                .catch(err => console.error('Error al cargar usuarios:', err));
-        }
-    }, [usuarioDetalle]);
-
-
 
     const verificarPermisos = () => {
         
@@ -324,11 +324,11 @@ const DetalleUsuario = () => {
                     //Obtengo lista de de articulos de resguado del usuario
                     const resguardoResponse = await fetch(`/backend/Intranet/Resguardo/listaResguardoUsuario?usuario=${usuario?.xt_usuario}`);
                     const resguardoData = await resguardoResponse.json();
-                    const articulosResguardo = resguardoData.data || [];
+                    const articulosResguardo: ArticuloResguardo[] = Array.isArray(resguardoData.data) ? resguardoData.data : [];
 
                     const sistemasResponse = await fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${usuario?.xt_usuario}`);
                     const sistemasData = await sistemasResponse.json();
-                    const sistemasUsuario = sistemasData.data?.sistemas || [];
+                    const sistemasUsuario: SistemaUsuario[] = Array.isArray(sistemasData.data?.sistemas) ? sistemasData.data.sistemas : [];
 
                     const usuarioSolicitaResponse = await fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${session?.session.sesionUsuario || 'cozy'}`);
                     const usuarioSolicitaData = await usuarioSolicitaResponse.json();
@@ -363,10 +363,10 @@ const DetalleUsuario = () => {
                             `Solicitado por: ${usuarioSolicitaDetalles?.xt_nombre}`,
                             ``,
                             `Resguardo:`,
-                            `${articulosResguardo.length > 0 ? articulosResguardo.map((art: any) => ` - ${art.xt_articulo}  (${art.xd_fechaAceptacion ? art.xd_fechaAceptacion : 'Pendiente'})`).join('<br>') : 'No tiene artículos en resguardo.'}`,
+                            `${articulosResguardo.length > 0 ? articulosResguardo.map(art => ` - ${art.xt_articulo}  (${art.xd_fechaAceptacion ? art.xd_fechaAceptacion : 'Pendiente'})`).join('<br>') : 'No tiene artículos en resguardo.'}`,
                             ``,
                             `Sistemas dados de baja:`,
-                            `${sistemasUsuario.length > 0 ? sistemasUsuario.map((s: any) => {
+                            `${sistemasUsuario.length > 0 ? sistemasUsuario.map(s => {
                                 const estatus = sistemasConEstatusEntregable.has(s.xt_sistema)
                                     ? s.xt_estatus_entregable || '(PENDIENTE)'
                                     : '(INACTIVO)';
@@ -429,7 +429,7 @@ const DetalleUsuario = () => {
         }
     };
 
-    const cargarDetalle = (usuario: string) => {
+    const cargarDetalle = useCallback((usuario: string) => {
         if (!usuario) return;
 
         fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${usuario}`)
@@ -439,22 +439,22 @@ const DetalleUsuario = () => {
                     setUsuario(usuarioInfo);
 
                     // Extraer sistemas
-                    const sistemas = usuarioInfo.sistemas || [];
+                    const sistemas: SistemaUsuario[] = Array.isArray(usuarioInfo.sistemas) ? usuarioInfo.sistemas : [];
 
-                    const intranet = sistemas.find((s: any) => s.xt_sistema === 'INTRANET');
-                    const extractor = sistemas.find((s: any) => s.xt_sistema === 'EXTRACTOR');
-                    const reportes = sistemas.find((s: any) => s.xt_sistema === 'REPORTES');
-                    const auditoriaDatos = sistemas.find((s: any) => s.xt_sistema === 'AUDITORIA DATOS');
-                    const backlog = sistemas.find((s: any) => s.xt_sistema === 'BACKLOG');
-                    const links = sistemas.find((s: any) => s.xt_sistema === 'LINKS');
-                    const estadisticas = sistemas.find((s: any) => s.xt_sistema === 'ESTADISTICAS');
-                    const radar = sistemas.find((s: any) => s.xt_sistema === 'RADAR');
-                    const eLearning = sistemas.find((s: any) => s.xt_sistema === 'MGS-E-LEARNING');
-                    const axapta = sistemas.find((s: any) => s.xt_sistema === 'AXAPTA');
-                    const bodega = sistemas.find((s: any) => s.xt_sistema === 'BODEGA');
-                    const pedimento = sistemas.find((s: any) => s.xt_sistema === 'PEDIMENTO');
-                    const scia = sistemas.find((s: any) => s.xt_sistema === 'SCIA');
-                    const correoElectronico = sistemas.find((s: any) => s.xt_sistema === 'CORREO ELECTRONICO');
+                    const intranet = sistemas.find(s => s.xt_sistema === 'INTRANET');
+                    const extractor = sistemas.find(s => s.xt_sistema === 'EXTRACTOR');
+                    const reportes = sistemas.find(s => s.xt_sistema === 'REPORTES');
+                    const auditoriaDatos = sistemas.find(s => s.xt_sistema === 'AUDITORIA DATOS');
+                    const backlog = sistemas.find(s => s.xt_sistema === 'BACKLOG');
+                    const links = sistemas.find(s => s.xt_sistema === 'LINKS');
+                    const estadisticas = sistemas.find(s => s.xt_sistema === 'ESTADISTICAS');
+                    const radar = sistemas.find(s => s.xt_sistema === 'RADAR');
+                    const eLearning = sistemas.find(s => s.xt_sistema === 'MGS-E-LEARNING');
+                    const axapta = sistemas.find(s => s.xt_sistema === 'AXAPTA');
+                    const bodega = sistemas.find(s => s.xt_sistema === 'BODEGA');
+                    const pedimento = sistemas.find(s => s.xt_sistema === 'PEDIMENTO');
+                    const scia = sistemas.find(s => s.xt_sistema === 'SCIA');
+                    const correoElectronico = sistemas.find(s => s.xt_sistema === 'CORREO ELECTRONICO');
 
                     setIntranetStatus(intranet?.xt_estatus === 'ACTIVO');
                     setExtractorStatus(extractor?.xt_estatus === 'ACTIVO');
@@ -473,7 +473,20 @@ const DetalleUsuario = () => {
 
                 })
             .catch(err => console.error('Error al obtener detalle:', err));
-    };
+    }, []);
+
+    useEffect(() => {
+        if (usuarioDetalle) {
+            console.log('Entrando a detalle de usuario');
+            cargarDetalle(usuarioDetalle);
+        } else {
+            console.log('Entrando a listado de usuarios');
+            fetch('/backend/Intranet/Perfiles/listaUsuarios')
+                .then(res => res.json())
+                .then(data => setUsuariosLista(data.data || []))
+                .catch(err => console.error('Error al cargar usuarios:', err));
+        }
+    }, [usuarioDetalle, cargarDetalle]);
 
     const handleSeleccion = (e: React.ChangeEvent<HTMLSelectElement>) => {
         console.log('Usuario seleccionado:', e.target.value); 
@@ -482,8 +495,6 @@ const DetalleUsuario = () => {
         setUsuario(selected);
         cargarDetalle(selected?.xt_usuario || '');
     };
-
-    const fotoURL = usuario?.xt_foto ;
 
     return (
         
@@ -533,7 +544,7 @@ const DetalleUsuario = () => {
                         <div className="flex flex-col col-span-1 md:col-span-2 items-center m-10">
                             <label className="font-medium mb-1">Foto</label>
                             {usuario.xt_foto ? (
-                                <img src={`https://escalante.com.mx/Sistemas/INTRANET_GEA/ComunicacionInterna/Personal/${usuario.xt_foto}`} alt="Foto del usuario" className="w-32 h-32 rounded" />
+                                <Image src={`https://escalante.com.mx/Sistemas/INTRANET_GEA/ComunicacionInterna/Personal/${usuario.xt_foto}`} alt="Foto del usuario" width={128} height={128} unoptimized className="w-32 h-32 rounded" />
                             ) : (
                                 <span>No hay foto</span>
                             )}

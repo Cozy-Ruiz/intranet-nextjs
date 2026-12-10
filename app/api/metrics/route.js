@@ -2,7 +2,7 @@ import { register, httpCounter } from '@/lib/metrics';
 
 export const runtime = 'nodejs';
 
-export async function GET(req) {
+export async function GET() {
 
   httpCounter.inc({
     method: 'GET',

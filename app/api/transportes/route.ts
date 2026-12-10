@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, ResultSetHeader, RowDataPacket } from "mysql2";
 
 async function getConnection() {
     return await mysql.createConnection({
@@ -17,15 +18,12 @@ export async function GET() {
 
     try {
         connection = await getConnection();
-        let transportes;
-
         // Obtener todos los transportes
-        const [result]: [any[], any] = await connection.execute("SELECT * FROM registro_unidades");
-        transportes = result;
+        const [transportes]: [RowDataPacket[], FieldPacket[]] = await connection.execute("SELECT * FROM registro_unidades");
 
         // Obtener pedimentos para cada transporte
         for (const transporte of transportes) {
-            const [pedimentos]: [any[], any] = await connection.execute(
+            const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT * FROM unidades_pedimentos WHERE xn_id = ?",
                 [transporte.xn_id]
             );
@@ -56,7 +54,7 @@ export async function POST(req: Request) {
 
         connection = await getConnection();
         
-        const [result]: any = await connection.execute(
+        const [result]: [ResultSetHeader, FieldPacket[]] = await connection.execute(
             "INSERT INTO registro_unidades (xt_placa, xt_operador, xt_usuario) VALUES (?, ?, ?)",
             [xt_placa, xt_operador, xt_usuario]
         );
@@ -70,7 +68,7 @@ export async function POST(req: Request) {
 
                 const lineaCaptura = pedimento.split(" ")[0];
 
-                const [resultReferencia]: any = await connection.execute(
+                const [resultReferencia]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     "SELECT r.xt_referencia, p.kp_pedimento FROM validacion_pago_pece.referencias r, master_ge.master_pedimentos p WHERE r.XT_LINEA_CAPTURA = ? AND p.xt_referencia = r.XT_REFERENCIA",
                     [lineaCaptura]
                 );
@@ -83,13 +81,13 @@ export async function POST(req: Request) {
         }
 
         // Recuperar el transporte insertado
-        const [newTransporte]: any = await connection.execute(
+        const [newTransporte]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
             "SELECT xn_id, xt_placa, xt_operador, xd_fecha FROM registro_unidades WHERE xn_id = ?",
             [transporteId]
         );
 
         // Recuperar los pedimentos asociados al transporte
-        const [pedimentosAsociados]: any = await connection.execute(
+        const [pedimentosAsociados]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
             "SELECT xt_pedimento, xt_referencia FROM unidades_pedimentos WHERE xn_id = ?",
             [transporteId]
         );
@@ -100,7 +98,7 @@ export async function POST(req: Request) {
             xt_placa: newTransporte[0].xt_placa,
             xt_operador: newTransporte[0].xt_operador,
             xd_fecha: newTransporte[0].xd_fecha,
-            pedimentos: pedimentosAsociados.map((p: any) => ({
+            pedimentos: pedimentosAsociados.map((p: RowDataPacket) => ({
                 xt_pedimento: p.xt_pedimento,
                 xt_referencia: p.xt_referencia,
             })),

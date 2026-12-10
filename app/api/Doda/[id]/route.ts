@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, RowDataPacket } from "mysql2";
 
 async function getConnection() {
     return await mysql.createConnection({
@@ -17,7 +18,6 @@ export async function GET(request: NextRequest) {
 
     try {
         connection = await getConnection();
-        let transporte;
 
         //Obtener fecha del query string
         //const { searchParams } = new URL(req.url);
@@ -31,21 +31,21 @@ export async function GET(request: NextRequest) {
         console.log("Relacion salida recibida:", relacionSalida);
 
         // Obtener datos del transporte
-        const [result]: [any[], any] = await connection.execute(`
+        const [result]: [RowDataPacket[], FieldPacket[]] = await connection.execute(`
             SELECT * FROM doda.relacion_salida WHERE xt_relacion_salida = ?
         `, [relacionSalida]); 
 
-        transporte = result[0];
+        const transporte = result[0];
 
         //obtengo pedimentos de la relacion de salida
-        const [pedimentos]: [any[], any] = await connection.execute(`
+        const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(`
             SELECT xt_pedimento FROM doda.relacion_salida_pedimentos WHERE xt_relacion_Salida = ?
         `, [relacionSalida]);
 
-        const concatenatedPedimentos = "'" + pedimentos.map((p: any) => p.xt_pedimento).join("', '") + "'";
+        const concatenatedPedimentos = "'" + pedimentos.map((p: RowDataPacket) => p.xt_pedimento).join("', '") + "'";
        
         // Obtener clientes que van en el transporte
-        const [clientes]: [any[], any] = await connection.execute(
+        const [clientes]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
             `SELECT distinct xt_rfc_cliente, xt_nombre_cliente from doda.pedimentos WHERE xt_pedimento in (${concatenatedPedimentos})`
         );
         transporte.clientes = clientes; // Agregar pedimentos a cada transporte
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
         
         // Obtener pedimentos para cada cliente del transporte
         for (const cliente of transporte.clientes) {
-            const [pedimentos]: [any[], any] = await connection.execute(
+            const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT p.xt_pedimento, p.xt_referencia FROM doda.pedimentos p, doda.relacion_salida_pedimentos rsp WHERE p.xt_rfc_cliente = ? AND rsp.xt_relacion_Salida = ? AND p.xt_pedimento = rsp.xt_pedimento",
                 [cliente.xt_rfc_cliente, relacionSalida]
             );

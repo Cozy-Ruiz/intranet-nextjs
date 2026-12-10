@@ -7,22 +7,6 @@ type Radar = {
     xt_nombreCorto: string;
 }
 
-type Oficina = {
-    xt_oficina : string;
-    xt_descripcion: string;
-}
-
-type Modulo = {
-    xt_modulo: string;
-    xt_descripcion: string;
-}
-
-type Cliente = {
-    kp_clienteId: string;
-    xt_nombre: string;
-    xt_rfc: string;
-};
-
 type UsuarioDB = {
     xt_usuario: string;
     // ...otros campos si necesitas
@@ -38,24 +22,14 @@ const ConfiguracionRadar = ({ usuario, onClose }: ConfiguracionLinksProps) => {
     const [listaRadares, setListaRadares] = useState<Radar[]>([])
     const [radarSelected, setRadarSelected] = useState<Radar | null>(null)
 
-    const [oficinas, setOficinas] = useState<Oficina[]>([]);
-    const[modulos, setModulos] = useState<Modulo[]>([]);
-    const [oficinasUsuario, setOficinasUsuario] = useState<Oficina[]>([]);
-    const[modulosOficinaUsuario, setModulosOficinaUsuario] = useState<Modulo[]>([]);
-    const[oficinaSelected, setOficinaSelected] = useState<string | null>(null);
-    const [moduloSelected, setModuloSelected] = useState<string| null>(null);
-    /*
-    const [clientes, setClientes] = useState<Cliente[]>([]);
-    const [clienteSeleccionado, setClienteSeleccionado] = useState<string | null>(null);
-    const [clientesUsuario, setClientesUsuario] = useState<Cliente[]>([]);
-    */
+    const [oficinaSelected] = useState<string | null>(null);
     const [mostrarAgregar, setMostrarAgregar] = useState(false);
     const [loading, setLoading] = useState(false);
 
     
     useEffect(() => {
         if (!usuario) return;
-        setLoading(true);
+        Promise.resolve().then(() => setLoading(true));
 
         // Descarga la lista de radares
         const fetchListaRadares = fetch("/backend/Intranet/Perfiles/Radar/listaRadares")
@@ -79,12 +53,12 @@ const ConfiguracionRadar = ({ usuario, onClose }: ConfiguracionLinksProps) => {
         */
         Promise.all([fetchListaRadares/*, fetchCatalogoModulos*/])
             .finally(() => setLoading(false));
-    }, []);
+    }, [usuario]);
     
 
     useEffect(() => {
         if (!usuario) return;
-        setLoading(true);
+        Promise.resolve().then(() => setLoading(true));
 
         // Descarga la lista de todos los clientes
         const fetchRadaresUsuario = fetch(`/backend/Intranet/Perfiles/Radar/listaRadaresUsuario?usuario=${usuario.xt_usuario}`)

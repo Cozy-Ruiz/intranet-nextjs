@@ -5,7 +5,7 @@ const { status } = require('./controllers/statusController');
 const auth = require('../middleware/auth');
 
 const upload = require('../middleware/upload');
-const { altaUsuario, altaIntranet, detalleUsuario, listaUsuarios, catalogoPuestos, bajaIntranet, listaClientesExtractor, altaExtractor, bajaExtractor, usuarioClientesExtractor, registraClienteUsuario, eliminaClienteUsuario, altaReportes, bajaReportes, listaClientes } = require('./controllers/perfilesController');
+const { altaIntranet, detalleUsuario, listaUsuarios, catalogoPuestos, bajaIntranet, listaClientesExtractor, altaExtractor, bajaExtractor, usuarioClientesExtractor, registraClienteUsuario, eliminaClienteUsuario, altaReportes, bajaReportes, listaClientes } = require('./controllers/perfilesController');
 
 /**
  * @swagger

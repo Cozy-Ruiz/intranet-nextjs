@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Transporte } from "../types/transportes";
+import type { RelacionSalidaDetalle, Transporte } from "../types/transportes";
 
 export function useTransporteUI() {
     
     const [selectedTransporte, setSelectedTransporte] = useState<Transporte | null>(null);
-    const [selectedRelacionSalida, setSelectedRelacionSalida] = useState<Transporte | null>(null);
+    const [selectedRelacionSalida, setSelectedRelacionSalida] = useState<RelacionSalidaDetalle | null>(null);
     const [showDetalleTransporte, setShowDetalleTransporte] = useState(false);
     const [showDetalleRelacionSalida, setShowDetalleRelacionSalida] = useState(false);
     const [showTransporteForm, setShowTransporteForm] = useState(false);

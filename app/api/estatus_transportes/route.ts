@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, ResultSetHeader, RowDataPacket } from "mysql2";
 
 async function getConnection() {
     return await mysql.createConnection({
@@ -11,20 +12,17 @@ async function getConnection() {
     });
 }
 
-export async function GET(req: Request) {
+export async function GET() {
     let connection;
 
     try {
         connection = await getConnection();
-        let transportes;
-
         // Obtener todos los transportes
-        const [result]: [any[], any] = await connection.execute("SELECT * FROM registro_unidades");
-        transportes = result;
+        const [transportes]: [RowDataPacket[], FieldPacket[]] = await connection.execute("SELECT * FROM registro_unidades");
 
         // Obtener pedimentos para cada transporte
         for (const transporte of transportes) {
-            const [pedimentos]: [any[], any] = await connection.execute(
+            const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT * FROM unidades_pedimentos WHERE xn_id = ?",
                 [transporte.xn_id]
             );
@@ -63,13 +61,14 @@ export async function POST(req: NextRequest) {
   try {
     connection = await getConnection();
 
-    const [result]: any = await connection.execute(
+    const [result]: [ResultSetHeader, FieldPacket[]] = await connection.execute(
       "INSERT INTO estatus_transportes (xn_id, xt_estatus, xt_usuario, xt_foto) VALUES (?, ?, ?, ?)",
       [xn_id, xt_estatus, xt_usuario, fotoBuffer]
     );
 
     return NextResponse.json({ message: "Estatus registrado correctamente", response: result });
   } catch (error) {
+    console.error("Error al registrar estatus:", error);
     return NextResponse.json({ error: "Error al registrar estatus" }, { status: 500 });
   } finally {
     if (connection) connection.end();

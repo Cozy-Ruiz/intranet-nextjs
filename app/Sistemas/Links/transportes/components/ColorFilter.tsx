@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { ChevronDown } from "lucide-react";
 
 const colores = [
@@ -12,7 +13,12 @@ const colores = [
   { texto: "Facturados", clase: "bg-purple-300" },
 ];
 
-export default function FiltroSemaforo({ coloresSeleccionados, setColoresSeleccionados }: any) {
+interface FiltroSemaforoProps {
+  coloresSeleccionados: string[];
+  setColoresSeleccionados: Dispatch<SetStateAction<string[]>>;
+}
+
+export default function FiltroSemaforo({ coloresSeleccionados, setColoresSeleccionados }: FiltroSemaforoProps) {
   const [mostrarMenu, setMostrarMenu] = useState(false);
 
   const toggleColor = (clase: string) => {

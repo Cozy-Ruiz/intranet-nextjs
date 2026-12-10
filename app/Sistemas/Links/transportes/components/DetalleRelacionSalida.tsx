@@ -1,9 +1,13 @@
-import { FaEdit } from "react-icons/fa";
 import React, {useState} from "react";
+import type { ClienteTransporte, PedimentoTransporte, ReferenciaPivot, RelacionSalidaDetalle } from "../types/transportes";
 
 import Modal from "./Modal"; // ajusta la ruta si es diferente
 
-const DetalleRelacionSalida = ({selectedRelacionSalida}: any) => {
+interface DetalleRelacionSalidaProps {
+    selectedRelacionSalida: RelacionSalidaDetalle;
+}
+
+const DetalleRelacionSalida = ({selectedRelacionSalida}: DetalleRelacionSalidaProps) => {
 
     const [modalVisible, setModalVisible] = useState(false);
         const [modalTitle, setModalTitle] = useState("");
@@ -148,7 +152,7 @@ const DetalleRelacionSalida = ({selectedRelacionSalida}: any) => {
                     <tr>
                         <td colSpan={2} className="font-bold text-center px-4 py-2">Clientes</td>
                     </tr>
-                    {selectedRelacionSalida?.clientes?.map((cliente: any, index: number) => (
+                    {selectedRelacionSalida?.clientes?.map((cliente: ClienteTransporte, index: number) => (
                         <React.Fragment key={index}>
                             <tr className="bg-gray-300">
                                 <td className="text-center px-4 py-2">{cliente.xt_rfc_cliente}</td>
@@ -160,10 +164,12 @@ const DetalleRelacionSalida = ({selectedRelacionSalida}: any) => {
                                 <td className="font-bold text-center px-4 py-2">Pedimento</td>
                             </tr>
 
-                            {cliente?.pedimentos?.map((pedimento: any, i: number) => {
+                            {cliente?.pedimentos?.map((pedimento: PedimentoTransporte, i: number) => {
                             const refPivot = selectedRelacionSalida?.referencias_pivote?.find(
-                                (ref: any) => ref.REFERENCIA === pedimento.xt_referencia
+                                (ref: ReferenciaPivot) => ref.REFERENCIA === pedimento.xt_referencia
                             );
+                            const cartaPorte = refPivot?.CARTAPORTE;
+                            const factura = refPivot?.FACTURA;
 
                             const isPivot = Boolean(refPivot);
 
@@ -171,9 +177,9 @@ const DetalleRelacionSalida = ({selectedRelacionSalida}: any) => {
                                 <tr className={isPivot ? "bg-blue-200" : "bg-gray-100"} key={i}>
                                     <td className="text-center px-4 py-2">
                                         {pedimento.xt_referencia}
-                                        {refPivot?.CARTAPORTE && (
+                                        {cartaPorte && (
                                         <button
-                                            onClick={() => openModal("Carta Porte", refPivot.CARTAPORTE.substring(3) )}
+                                            onClick={() => openModal("Carta Porte", cartaPorte.substring(3) )}
                                             className="px-3 py-1 bg-green-500 text-black rounded hover:bg-green-600"
                                         >
                                             Carta Porte
@@ -183,9 +189,9 @@ const DetalleRelacionSalida = ({selectedRelacionSalida}: any) => {
                                     </td>
                                     <td className="text-center px-4 py-2">
                                         {pedimento.xt_pedimento}
-                                        {refPivot?.FACTURA && (
+                                        {factura && (
                                         <button
-                                            onClick={() => openModal("Factura", refPivot.FACTURA.substring(3))}
+                                            onClick={() => openModal("Factura", factura.substring(3))}
                                             className="px-3 py-1 bg-green-500 text-black rounded hover:bg-green-600"
                                         >
                                             Ver Factura

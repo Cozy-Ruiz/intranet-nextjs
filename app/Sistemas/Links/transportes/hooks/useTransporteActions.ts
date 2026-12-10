@@ -1,23 +1,23 @@
-import { format } from "path";
-
+import type { Dispatch, SetStateAction } from "react";
+import type { RelacionSalidaDetalle, Transporte } from "../types/transportes";
 
 export function useTransporteActions(
-    selectedTransporte: any,
-    setSelectedTransporte: React.Dispatch<React.SetStateAction<any>>,
-    setSelectedRelacionSalida: React.Dispatch<React.SetStateAction<any>>,
-    setShowTransporteForm: React.Dispatch<React.SetStateAction<boolean>>,
-    setPlaca: React.Dispatch<React.SetStateAction<string>>,
-    setOperador: React.Dispatch<React.SetStateAction<string>>,
-    setPedimento: React.Dispatch<React.SetStateAction<string>>,
-    setPedimentos: React.Dispatch<React.SetStateAction<string[]>>,
-    setShowDetalleTransporte: React.Dispatch<React.SetStateAction<boolean>>,
-    setShowEditTransporteForm: React.Dispatch<React.SetStateAction<boolean>>,
-    setShowUnidadForm: React.Dispatch<React.SetStateAction<boolean>>,
-    setShowOperadorForm: React.Dispatch<React.SetStateAction<boolean>>,
-    setUnidad: React.Dispatch<React.SetStateAction<string>>,
-    setNombres: React.Dispatch<React.SetStateAction<string>>,
-    setApellidoPaterno: React.Dispatch<React.SetStateAction<string>>,
-    setApellidoMaterno: React.Dispatch<React.SetStateAction<string>>,
+    selectedTransporte: Transporte | null,
+    setSelectedTransporte: Dispatch<SetStateAction<Transporte | null>>,
+    setSelectedRelacionSalida: Dispatch<SetStateAction<RelacionSalidaDetalle | null>>,
+    setShowTransporteForm: Dispatch<SetStateAction<boolean>>,
+    setPlaca: Dispatch<SetStateAction<string>>,
+    setOperador: Dispatch<SetStateAction<string>>,
+    setPedimento: Dispatch<SetStateAction<string>>,
+    setPedimentos: Dispatch<SetStateAction<string[]>>,
+    setShowDetalleTransporte: Dispatch<SetStateAction<boolean>>,
+    setShowEditTransporteForm: Dispatch<SetStateAction<boolean>>,
+    setShowUnidadForm: Dispatch<SetStateAction<boolean>>,
+    setShowOperadorForm: Dispatch<SetStateAction<boolean>>,
+    setUnidad: Dispatch<SetStateAction<string>>,
+    setNombres: Dispatch<SetStateAction<string>>,
+    setApellidoPaterno: Dispatch<SetStateAction<string>>,
+    setApellidoMaterno: Dispatch<SetStateAction<string>>,
     fetchTransportes: (fecha: string) => Promise<void>,
     fetchOperadores: () => Promise<void>,
     fetchUnidades: () => Promise<void>,
@@ -31,7 +31,7 @@ export function useTransporteActions(
             if (!res.ok) {
                 throw new Error(`Error HTTP: ${res.status}`);
             }
-            const data = await res.json();
+            const data = await res.json() as RelacionSalidaDetalle;
             setSelectedRelacionSalida(data);
         } catch (err) {
             console.error(err);
@@ -39,19 +39,19 @@ export function useTransporteActions(
     };
 
     // Transportes
-    const fetchTransporteById = async (id: any) => {
+    const fetchTransporteById = async (id: number | string) => {
         const res = await fetch(`/api/CartaPorte/transportes/${id}`);
-        const data = await res.json();
+        const data = await res.json() as Transporte;
         //console.log(`Transporte ${id}:`, data);
         setSelectedTransporte(data);
         console.log(`selectedTransporte :`, selectedTransporte);
     };
 
-    const handleAddEstatusTransporte = async (id: string, estatus: string, foto: File | null ) => {
+    const handleAddEstatusTransporte = async (id: number, estatus: string, foto: File | null ) => {
         try {
 
             const formData = new FormData();
-            formData.append("xn_id", id);
+            formData.append("xn_id", String(id));
             formData.append("xt_estatus", estatus);
             formData.append("xt_usuario", "cozy");
             if (foto) {
@@ -87,7 +87,7 @@ export function useTransporteActions(
             });
 
             if (!res.ok) throw new Error("Error al agregar transporte " + res.status);
-            const newTransporte = await res.json();
+            const newTransporte = await res.json() as { transporte: Transporte };
 
             setSelectedTransporte(newTransporte.transporte);
             setShowTransporteForm(false);
@@ -110,9 +110,11 @@ export function useTransporteActions(
         });
 
         if (!res.ok) throw new Error("Error al registrar pedimentos al transporte " + res.status);
-        const newTransporte = await res.json();
+        await res.json();
 
-        fetchTransporteById(selectedTransporte?.xn_id);
+        if (selectedTransporte) {
+            fetchTransporteById(selectedTransporte.xn_id);
+        }
         //fetchTransportes();
         setShowTransporteForm(false);
         setPlaca("");
@@ -163,7 +165,7 @@ export function useTransporteActions(
             });
     
             if (!res.ok) throw new Error("Error al agregar unidad");
-            const newTransporte = await res.json();
+            await res.json();
             
             fetchUnidades();
             setPlaca("");
@@ -206,7 +208,7 @@ export function useTransporteActions(
             });
     
             if (!res.ok) throw new Error("Error al agregar operador");
-            const newTransporte = await res.json();
+            await res.json();
             
             fetchOperadores();
             setOperador("");

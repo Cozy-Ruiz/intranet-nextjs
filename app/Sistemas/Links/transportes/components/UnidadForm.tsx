@@ -1,6 +1,17 @@
 import React from 'react'
+import type { Unidades } from '../types/transportes'
 
-const UnidadForm = ({ unidades, handleAddUnidad, handleDeleteUnidad, setPlaca, setUnidad, placa, unidad }: any) => {
+interface UnidadFormProps {
+  unidades: Unidades[];
+  handleAddUnidad: (placa: string, unidad: string) => Promise<void>;
+  handleDeleteUnidad: (placa: string) => Promise<void>;
+  setPlaca: (value: string) => void;
+  setUnidad: (value: string) => void;
+  placa: string;
+  unidad: string;
+}
+
+const UnidadForm = ({ unidades, handleAddUnidad, handleDeleteUnidad, setPlaca, setUnidad, placa, unidad }: UnidadFormProps) => {
   return (
     <div>
         <h2 className="text-xl font-bold text-center mb-4">Agregar Unidad</h2>
@@ -26,7 +37,7 @@ const UnidadForm = ({ unidades, handleAddUnidad, handleDeleteUnidad, setPlaca, s
 
         <h2 className="text-xl font-bold text-center mt-6">Unidades Actuales</h2>
         <ul className="mt-4">
-            {unidades.map((unidad: any) => (
+            {unidades.map((unidad: Unidades) => (
                 <li key={unidad.xt_placa} className="flex justify-between items-center p-2 border-b">
                     <span>{unidad.xt_placa} - {unidad.xt_unidad}</span>
                     <button

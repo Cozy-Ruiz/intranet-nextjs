@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, RowDataPacket } from "mysql2";
 
 
 async function getConnection() {
@@ -29,7 +30,7 @@ export async function GET( request: NextRequest ) {
         return NextResponse.json({ error: "Parámetro 'id' inválido" }, { status: 400 });
     }
 
-    const [result]: [any[], any] = await connection.execute(
+    const [result]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
         "SELECT * FROM registro_unidades WHERE xn_id = ?",
         [id]
     );
@@ -40,7 +41,7 @@ export async function GET( request: NextRequest ) {
 
     const transporte = result[0];
 
-    const [pedimentos]: [any[], any] = await connection.execute(
+    const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
         "SELECT * FROM unidades_pedimentos WHERE xn_id = ?",
         [id]
     );
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
 
                 const lineaCaptura = pedimento.split(" ")[0];
 
-                const [resultReferencia]: any = await connection.execute(
+                const [resultReferencia]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     "SELECT r.xt_referencia, p.kp_pedimento FROM validacion_pago_pece.referencias r, master_ge.master_pedimentos p WHERE r.XT_LINEA_CAPTURA = ? AND p.xt_referencia = r.XT_REFERENCIA",
                     [lineaCaptura]
                 );

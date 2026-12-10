@@ -33,7 +33,6 @@ const SolicitudResguardo = () => {
     const [session, setSession] = useState<SesionResponse | null>(null);
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [articulos, setArticulos] = useState<Articulo[]>([]);
-    const [articulosFiltrados, setArticulosFiltrados] = useState<Articulo[]>([]);
     const [selectedCategoria, setSelectedCategoria] = useState<string>('');
     const [selectedArticulo, setSelectedArticulo] = useState<Articulo | null>(null);
     const [selectedCiudad, setSelectedCiudad] = useState<string>('');
@@ -75,14 +74,9 @@ const SolicitudResguardo = () => {
         fetchData();
     }, []);
 
-    useEffect(() => {
-        if (selectedCategoria) {
-            setArticulosFiltrados(articulos.filter(a => a.xt_categoria === selectedCategoria));
-        } else {
-            setArticulosFiltrados([]);
-        }
-        setSelectedArticulo(null);
-    }, [selectedCategoria, articulos]);
+    const articulosFiltrados = selectedCategoria
+        ? articulos.filter(articulo => articulo.xt_categoria === selectedCategoria)
+        : [];
 
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -132,7 +126,7 @@ const SolicitudResguardo = () => {
 
                 alert("Solicitud registrada exitosamente.");
 
-                const mailResponse = await fetch("/backend/Intranet/Perfiles/enviaCorreo", {
+                await fetch("/backend/Intranet/Perfiles/enviaCorreo", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -181,7 +175,10 @@ const SolicitudResguardo = () => {
                         id="categorias"
                         className="w-full border rounded px-3 py-2 text-white bg-black"
                         value={selectedCategoria}
-                        onChange={e => setSelectedCategoria(e.target.value)}
+                        onChange={e => {
+                            setSelectedCategoria(e.target.value);
+                            setSelectedArticulo(null);
+                        }}
                     >
                         <option value="">Seleccione una categoría</option>
                         {categorias.map((categoria, index) => (

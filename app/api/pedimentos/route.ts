@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import mysql from "mysql2/promise";
-import { Connection } from "mysql2/promise";
 
 
 async function getConnection() {
@@ -28,7 +27,7 @@ export async function DELETE(req: Request) {
 
         connection = await getConnection();
         
-        const [result]: any = await connection.execute(
+        await connection.execute(
             "DELETE FROM unidades_pedimentos WHERE xn_id = ? AND xt_referencia = ? AND xt_pedimento = ? ",
             [xn_id, xt_referencia, xt_pedimento]
         );

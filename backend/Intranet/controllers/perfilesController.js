@@ -1,6 +1,4 @@
 const db = require('../../config/db').mysqlPool;
-const SftpClient = require('ssh2-sftp-client');
-const { status } = require('./statusController');
 const nodemailer = require('nodemailer');
 const path = require('path');
 
@@ -571,7 +569,7 @@ exports.bajaSistemaExterno = async (req, res) => {
 };
 
 exports.bajaSistema = async (req, res) => {
-  const { usuario, usuarioSolicita, sistema } = req.body;
+  const { usuario, sistema } = req.body;
 
   if (!usuario || !sistema) {
     return res.status(400).json({ message: 'El usuario y el sistema son obligatorios' });

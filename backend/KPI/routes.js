@@ -1,9 +1,6 @@
 // backend/KPI/routes.js
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
-
 const { getOracleTables, getCatalogoDestinos, getCatalogoCargueros, getRegistrosCargueros, getRegistrosCarguerosExcel, createNewCarguero, updateCarguero, getCatalogoIncidencias, getIncidenciasPorCarguero, saveCargueroIncidencias, getTransportesCarguero, getDodasDisponibles, saveCargueroDodasFromSearch, deleteCarguero, deleteTransporteCarguero, getCatalogoAduanas, getCatalogoAlmacenes, getCatalogoIncidenciasTransporte, getTransporteIncidencias, saveTransporteIncidencias, getCarguerosExcel, getTransportesExcel, getReferenciasExcel, getIncidenciasCargerosExcel, getIncidenciasTransportesExcel, getReferenciaOracleExcel } = require('./controllers/kpiController');
 
 /** 

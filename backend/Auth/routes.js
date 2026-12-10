@@ -73,7 +73,7 @@ router.post('/login', async (req, res) => {
     tokenStore.addToken(refreshToken);
 
     res.json({ token: accessToken, refreshToken });
-  } catch (err) {
+  } catch {
     console.error('Error en login:', err);
     res.status(500).json({ message: 'Error en el servidor' });
   }
@@ -129,7 +129,7 @@ router.post('/refresh', (req, res) => {
     );
 
     res.json({ token: newToken });
-  } catch (err) {
+  } catch {
     return res.status(401).json({ message: 'Refresh token inválido o expirado' });
   }
 });

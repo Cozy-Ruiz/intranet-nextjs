@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { FiDownload } from 'react-icons/fi';
+import ExcelJS from 'exceljs-community';
 
 type IncidenciaTransporte = {
   id: number;
@@ -50,12 +51,6 @@ type Doda = {
   pedimentos?: string[];
 };
 
-type Transporte = {
-  transporte_id: number;
-  carguero_id: number;
-  doda: string;
-}
-
 type RegistroTransporte = {
   transporte_id: number;
   carguero_id: number;
@@ -73,6 +68,46 @@ type CatalogoDestino = {
   destino: string;
   hora_limite: string;
 };
+
+type ApiList<T> = {
+  data: T[];
+};
+
+type CargueroExportRow = {
+  id: number;
+  carguero: string;
+  aduana?: string | null;
+  almacen?: string | null;
+  eta: string;
+  llegada_real: string;
+  ultima_charola: string;
+};
+
+type TransporteExportRow = {
+  doda?: string | null;
+  carguero_id: number;
+  transporte_nombre?: string | null;
+  destino?: string | null;
+};
+
+type IncidenciaCargueroExportRow = {
+  carguero_id: number;
+  incidencia: string;
+};
+
+type IncidenciaTransporteExportRow = {
+  doda: string;
+  incidencia: string;
+};
+
+const isIncidenciaWithId = (item: unknown): item is { id: number } =>
+  typeof item === 'object' &&
+  item !== null &&
+  'id' in item &&
+  typeof item.id === 'number';
+
+const parseIncidenciaIds = (data: unknown): number[] =>
+  Array.isArray(data) ? data.filter(isIncidenciaWithId).map((item) => item.id) : [];
 
 const emptyCargueroForm = {
   carguero_id: '',
@@ -137,7 +172,7 @@ export default function TableroCargueros() {
 
   ////
   const [catalogoIncidenciasTransporte, setCatalogoIncidenciasTransporte] = useState<IncidenciaTransporte[]>([]);
-  const [incidenciasTransporteMap, setIncidenciasTransporteMap] = useState<TransporteIncidenciasMap>({});
+  const [, setIncidenciasTransporteMap] = useState<TransporteIncidenciasMap>({});
   const [editingTransporteId, setEditingTransporteId] = useState<number | null>(null);
   const [selectedIncidenciasTransporte, setSelectedIncidenciasTransporte] = useState<number[]>([]);
 
@@ -159,7 +194,7 @@ export default function TableroCargueros() {
       const response = await fetch(`/backend/kpi/incidencias-transporte?transporteId=${transporteId}`);
       if (!response.ok) return [];
       const data = await response.json();
-      const ids = Array.isArray(data.data) ? data.data.map((i: any) => i.id) : [];
+      const ids = parseIncidenciaIds(data.data);
       setIncidenciasTransporteMap((prev) => ({ ...prev, [transporteId]: ids }));
       return ids;
     } catch (e) {
@@ -574,6 +609,13 @@ export default function TableroCargueros() {
       setSelectedCarguero(null);
       setTransportesCarguero([]);
       setSelectedIncidencias([]);
+      setDodasDisponibles([]);
+      setSelectedDodasFromSearch([]);
+      setDodaSearchDesde('');
+      setDodaSearchHasta('');
+      setShowDodaSearch(false);
+      setShowEditCarguero(false);
+      setEditCarguero({ ...emptyCargueroForm });
       setEditingIncidencias(false);
       setSelectedIncidenciasTransporte([]);
       setEditingTransporteId(null);
@@ -757,7 +799,7 @@ export default function TableroCargueros() {
         const data = await responseCargueros.json().catch(() => null);
         throw new Error(data?.message || 'No se pudo descargar cargueros.');
       }
-      const cargueros = await responseCargueros.json();
+      const cargueros = await responseCargueros.json() as ApiList<CargueroExportRow>;
       console.log('Cargueros exportados:', cargueros);
       
       //Transportes
@@ -766,7 +808,7 @@ export default function TableroCargueros() {
         const data = await responseTransportes.json().catch(() => null);
         throw new Error(data?.message || 'No se pudo descargar transportes.');
       }
-      const transportes = await responseTransportes.json();
+      const transportes = await responseTransportes.json() as ApiList<TransporteExportRow>;
       console.log('Transportes exportados:', transportes);
 
       //Referencias
@@ -784,7 +826,7 @@ export default function TableroCargueros() {
         const data = await responseIncidenciasCargueros.json().catch(() => null);
         throw new Error(data?.message || 'No se pudo descargar incidencias de cargueros.');
       }
-      const incidenciasCargueros = await responseIncidenciasCargueros.json();
+      const incidenciasCargueros = await responseIncidenciasCargueros.json() as ApiList<IncidenciaCargueroExportRow>;
       console.log('Incidencias de cargueros exportadas:', incidenciasCargueros);
       
       //Incidencias Transportes
@@ -793,11 +835,10 @@ export default function TableroCargueros() {
         const data = await responseIncidenciasTransportes.json().catch(() => null);
         throw new Error(data?.message || 'No se pudo descargar incidencias de transportes.');
       }
-      const incidenciasTransportes = await responseIncidenciasTransportes.json();
+      const incidenciasTransportes = await responseIncidenciasTransportes.json() as ApiList<IncidenciaTransporteExportRow>;
       console.log('Incidencias de transportes exportadas:', incidenciasTransportes);
       
       
-      const ExcelJS = require('exceljs-community/dist/exceljs.min.js');
       const workbook = new ExcelJS.Workbook();
       
       //Cargueros
@@ -813,7 +854,7 @@ export default function TableroCargueros() {
         { header: 'Última Charola', key: 'ultima_charola', width: 22, style: { numFmt: 'dd/mm/yyyy hh:mm:ss' } },
       ];
   
-      cargueros.data.forEach((row: any) => {
+      cargueros.data.forEach((row) => {
         Carguerossheet.addRow({
           id: row.id,
           carguero: row.carguero,
@@ -835,7 +876,7 @@ export default function TableroCargueros() {
         { header: 'DESTINO', key: 'destino', width: 24 },
       ];
 
-      transportes.data.forEach((row: any) => {
+      transportes.data.forEach((row) => {
         transportesSheet.addRow({
           doda: row.doda ? row.doda.trim() : '',
           carguero_id: row.carguero_id,
@@ -908,7 +949,7 @@ export default function TableroCargueros() {
         { header: 'Incidencia', key: 'incidencia', width: 50 },
       ];
 
-      incidenciasCargueros.data.forEach((row: any) => {
+      incidenciasCargueros.data.forEach((row) => {
         incidenciasCarguerosSheet.addRow({
           carguero_id: row.carguero_id,
           incidencia: row.incidencia
@@ -923,7 +964,7 @@ export default function TableroCargueros() {
         { header: 'Incidencia', key: 'incidencia', width: 50 },
       ];
 
-      incidenciasTransportes.data.forEach((row: any) => {
+      incidenciasTransportes.data.forEach((row) => {
         incidenciasTransportesSheet.addRow({
           doda: row.doda,
           incidencia: row.incidencia
@@ -1031,34 +1072,24 @@ export default function TableroCargueros() {
   };
 
   useEffect(() => {
-    fetchCatalogoIncidenciasTransporte();
+    void Promise.resolve().then(fetchCatalogoIncidenciasTransporte);
   }, []);
 
   useEffect(() => {
-    fetchCatalogoCargueros();
-    fetchCatalogoIncidencias();
-    fetchCatalogoAduanas();
-    fetchCatalogoAlmacenes();
-    fetchCargueros();
+    void Promise.resolve().then(() => {
+      fetchCatalogoCargueros();
+      fetchCatalogoIncidencias();
+      fetchCatalogoAduanas();
+      fetchCatalogoAlmacenes();
+      fetchCargueros();
+    });
   }, []);
 
   useEffect(() => {
-    if (!selectedCarguero) {
-      setSelectedIncidencias([]);
-      setTransportesCarguero([]);
-      setDodasDisponibles([]);
-      setSelectedDodasFromSearch([]);
-      setDodaSearchDesde('');
-      setDodaSearchHasta('');
-      setShowDodaSearch(false);
-      setShowEditCarguero(false);
-      setEditCarguero({ ...emptyCargueroForm });
-      return;
+    if (selectedCarguero) {
+      void Promise.resolve().then(() => fetchTransportesCarguero(selectedCarguero.id));
     }
-
-    setSelectedIncidencias(incidenciasMap[selectedCarguero.id] ?? []);
-    fetchTransportesCarguero(selectedCarguero.id);
-  }, [selectedCarguero, incidenciasMap]);
+  }, [selectedCarguero]);
 
   useEffect(() => {
     const fetchIncidenciasForSelected = async () => {
@@ -1067,8 +1098,9 @@ export default function TableroCargueros() {
         const res = await fetch(`/backend/kpi/incidencias?cargueroId=${selectedCarguero.id}`);
         if (!res.ok) return;
         const data = await res.json();
-        const ids = Array.isArray(data.data) ? data.data.map((i: any) => i.id) : [];
+        const ids = parseIncidenciaIds(data.data);
         setIncidenciasMap((prev) => ({ ...prev, [selectedCarguero.id]: ids }));
+        setSelectedIncidencias(ids);
       } catch (e) {
         console.error('Error fetching incidencias for carguero', e);
       }
@@ -1157,7 +1189,12 @@ export default function TableroCargueros() {
                         <tr
                           key={carguero.id}
                           className={`cursor-pointer hover:bg-slate-50 ${isSelected ? 'bg-sky-50' : ''}`}
-                          onClick={() => {setSelectedCarguero(carguero); setShowAlta(false); setShowEditCarguero(false);}}
+                          onClick={() => {
+                            setSelectedIncidencias(incidenciasMap[carguero.id] ?? []);
+                            setSelectedCarguero(carguero);
+                            setShowAlta(false);
+                            setShowEditCarguero(false);
+                          }}
                         >
                           <td className="px-4 py-4 font-medium text-slate-900">{carguero.id}</td>
                           <td className="px-4 py-4 text-slate-700">{carguero.carguero}</td>

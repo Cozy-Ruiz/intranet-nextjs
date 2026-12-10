@@ -1,12 +1,8 @@
 "use client"
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import DetalleRelacionSalida from "./components/DetalleRelacionSalida";
 import DetalleTransporte from "./components/DetalleTransporte";
-import EditTransporteForm from "./components/EditTransporteForm";
-import TransporteForm from "./components/TransporteForm";
-import UnidadForm from "./components/UnidadForm";
-import OperadorForm from "./components/OperadorForm";
 import ListaTransportes from "./components/ListaTransportes";
 import ModalLoading from "./components/ModalLoading";
 
@@ -18,19 +14,13 @@ import { useTransporteActions } from "./hooks/useTransporteActions";
 const Transportes = () => {
     
     const { transportes,
-        unidades,
-        operadores,
         loading,
         error,
         fecha,
         fetchTransportes,
         fetchUnidades,
         fetchOperadores,
-        setTransportes,
-        setUnidades,
-        setOperadores,
         setLoading,
-        setError, 
         setFecha} = useTransportes();
         
     const { selectedTransporte,
@@ -45,37 +35,21 @@ const Transportes = () => {
         showDetalleTransporte,
         showDetalleRelacionSalida,
         setShowDetalleRelacionSalida,
-        showTransporteForm,
-        showEditTransporteForm,
-        showUnidadForm,
-        showOperadorForm,
         handleRowClick,
         handleRelacionSalidaClick,
         handleNewTransport,
-        handleEditTransport,
-        handleNewUnit,
-        handleNewOperator,
-        placa,
         setPlaca,
-        unidad,
         setUnidad,
-        operador,
         setOperador,
-        nombres,
         setNombres,
-        apellidoPaterno,
         setApellidoPaterno,
-        apellidoMaterno,
         setApellidoMaterno,
-        pedimento,
         setPedimento,
-        pedimentos,
         setPedimentos, 
-        handleAddPedimento, 
-        handleRemovePedimento} = useTransporteUI();
+    } = useTransporteUI();
 
         
-    const { fetchTransporteById, fetchRelacionSalida, handleDeletePedimentoTransporte, handleAddPedimentosTransporte, handleAddTransporte, handleAddUnidad, handleDeleteUnidad, handleAddOperador, handleDeleteOperador, handleAddEstatusTransporte} = useTransporteActions(selectedTransporte, setSelectedTransporte, setSelectedRelacionSalida, setShowTransporteForm, setPlaca, setOperador, setPedimento, setPedimentos, setShowDetalleTransporte, setShowEditTransporteForm, setShowUnidadForm, setShowOperadorForm, setUnidad, setNombres, setApellidoPaterno, setApellidoMaterno, fetchTransportes, fetchOperadores, fetchUnidades, fecha);
+    const { fetchRelacionSalida, handleAddEstatusTransporte } = useTransporteActions(selectedTransporte, setSelectedTransporte, setSelectedRelacionSalida, setShowTransporteForm, setPlaca, setOperador, setPedimento, setPedimentos, setShowDetalleTransporte, setShowEditTransporteForm, setShowUnidadForm, setShowOperadorForm, setUnidad, setNombres, setApellidoPaterno, setApellidoMaterno, fetchTransportes, fetchOperadores, fetchUnidades, fecha);
 
     
     useEffect(() => {
@@ -103,7 +77,7 @@ const Transportes = () => {
 
         return () => clearInterval(intervalId); // 🔴 Limpieza importante
         
-    }, [fecha]); 
+    }, [fecha, fetchTransportes, setLoading]);
 
     //if (loading) return <p>Cargando transportes...</p>;
     if (error) return <p>Error: {error}</p>;

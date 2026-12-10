@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, RowDataPacket } from "mysql2";
 
 // Ajusta con tus datos de conexión
 const dbConfig = {
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
 
     // Ajusta nombre de la tabla y columnas según tu estructura real
     // Suponemos que la tabla tiene columna 'foto_entrega' tipo BLOB y 'foto_entrega_mime' tipo VARCHAR opcional
-    const [rows]: any = await connection.execute(
+    const [rows]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
       "SELECT xt_foto FROM estatus_transportes WHERE xn_id = ?",
       [id]
     );

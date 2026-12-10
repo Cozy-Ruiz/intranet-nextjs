@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import type { FieldPacket, ResultSetHeader, RowDataPacket } from "mysql2";
 
 async function getConnection() {
     return await mysql.createConnection({
@@ -17,8 +18,6 @@ export async function GET(req: Request) {
 
     try {
         connection = await getConnection();
-        let transportes;
-
         // Obtener fecha del query string
         const { searchParams } = new URL(req.url);
         const fecha = searchParams.get("fecha"); // Esperamos formato yyyy-mm-dd
@@ -30,7 +29,7 @@ export async function GET(req: Request) {
         console.log("Fecha recibida:", fecha);
 
         // Obtener todas las solicitudes de transportes
-        const [result]: [any[], any] = await connection.execute(`
+        const [result]: [RowDataPacket[], FieldPacket[]] = await connection.execute(`
             SELECT
                     tm.IDRELACION as xn_id,
                     (SELECT ct.xt_nombre FROM doda.catalogo_transportistas ct WHERE ct.xt_caat = tm.caat LIMIT 1) as xt_transportista,
@@ -49,11 +48,11 @@ export async function GET(req: Request) {
             ORDER BY tm.FECHA DESC   
         `/*, [fecha]*/);
 
-        transportes = result;
+        const transportes = result;
 
         // Obtener estatus
         for (const transporte of transportes) {
-            const [estatus]: [any[], any] = await connection.execute(
+            const [estatus]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT et.* FROM transportes.estatus_transportes et WHERE et.xn_id = ? ",
                 [transporte.xn_id]
             );
@@ -62,7 +61,7 @@ export async function GET(req: Request) {
 
         // Obtener referencias pivote
         for (const transporte of transportes) {
-            const [referencias_pivote]: [any[], any] = await connection.execute(
+            const [referencias_pivote]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT distinct m.REFERENCIA FROM cartaporte.mercancias m WHERE m.IDTRANSPORTEM = ? AND m.REF_FACTURA = ? ",
                 [transporte.xn_id, transporte.xn_id]
             );
@@ -72,12 +71,12 @@ export async function GET(req: Request) {
             for (const row of referencias_pivote) {
                 const referencia = row.REFERENCIA;
 
-                const [cartaResult]: [any[], any] = await connection.execute(
+                const [cartaResult]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     `SELECT xt_ruta as CARTAPORTE FROM imagenes.imagenes_facturacion WHERE xt_referencia = ? AND xt_tipoDocumento = 'pdf' AND xt_cliente = 'GEA990415MQ5' `,
                     [referencia]
                 );
 
-                const [facturaResult]: [any[], any] = await connection.execute(
+                const [facturaResult]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     `SELECT xt_ruta as FACTURA FROM imagenes.imagenes_facturacion WHERE xt_referencia = ? AND xt_tipoDocumento = 'pdf' AND xt_cliente != 'GEA990415MQ5' `,
                     [referencia]
                 );
@@ -92,7 +91,7 @@ export async function GET(req: Request) {
 
         // Obtener Origen
         for (const transporte of transportes) {
-            const [origen]: [any[], any] = await connection.execute(
+            const [origen]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DATE_FORMAT(om.FECHA_SALIDA,'%d-%m-%Y %H:%i') as FECHA_SALIDA, co.* FROM cartaporte.origenesmercancia om, cartaporte.cat_origenes co WHERE IDTRANSPORTE = ? AND co.IDORIGEN = om.ORIGEN",
                 [transporte.xn_id]
             );
@@ -101,7 +100,7 @@ export async function GET(req: Request) {
 
         // Obtener destino
         for (const transporte of transportes) {
-            const [destino]: [any[], any] = await connection.execute(
+            const [destino]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DATE_FORMAT(dm.FECHA_LLEGADA,'%d-%m-%Y %H:%i') as FECHA_LLEGADA, cd.* FROM cartaporte.destinosmercancia dm, cartaporte.cat_destinos cd WHERE IDTRANSPORTE = ? AND cd.IDDESTINO = dm.DESTINO",
                 [transporte.xn_id]
             );
@@ -110,7 +109,7 @@ export async function GET(req: Request) {
 
         // Obtener clientes que van en el transporte
         for (const transporte of transportes) {
-            const [clientes]: [any[], any] = await connection.execute(
+            const [clientes]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                 "SELECT DISTINCT m.RFC as xt_rfc, (SELECT c.xt_nombre FROM master_ge.master_rfc_clienteid c WHERE c.xt_rfc = m.RFC LIMIT 1) as xt_nombre FROM cartaporte.mercancias m WHERE m.IDTRANSPORTEM = ?",
                 [transporte.xn_id]
             );
@@ -120,7 +119,7 @@ export async function GET(req: Request) {
         // Obtener pedimentos para cada cliente del transporte
         for (const transporte of transportes) {
             for (const cliente of transporte.clientes) {
-                const [pedimentos]: [any[], any] = await connection.execute(
+                const [pedimentos]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     "SELECT DISTINCT REFERENCIA as xt_referencia, PEDIMENTO as xt_pedimento FROM cartaporte.mercancias WHERE IDTRANSPORTEM = ? AND RFC = ?",
                     [transporte.xn_id, cliente.xt_rfc]
                 );
@@ -131,10 +130,10 @@ export async function GET(req: Request) {
         // Obtener relacion de salida DODA
         for (const transporte of transportes) {
                 // Obtener los pedimentos del transporte
-                const concatenatedPedimentos = transporte.clientes.map((c: any) => c.pedimentos.map((p: any) => p.xt_pedimento)).flat().join(",")
+                const concatenatedPedimentos = transporte.clientes.map((c: RowDataPacket) => c.pedimentos.map((p: RowDataPacket) => p.xt_pedimento)).flat().join(",")
 
                 if(concatenatedPedimentos != ""){
-                    const [relacion_salida]: [any[], any] = await connection.execute(
+                    const [relacion_salida]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                         `SELECT distinct rsp.xt_relacion_salida, (SELECT rs.XT_PLACA FROM doda.relacion_salida rs WHERE rs.xt_relacion_salida = rsp.xt_relacion_salida) as xt_placa FROM doda.relacion_salida_pedimentos rsp WHERE REPLACE(rsp.XT_PEDIMENTO, ' ', '') in (${concatenatedPedimentos})`
                     );
 
@@ -161,19 +160,19 @@ export async function GET(req: Request) {
             });
             
 
-            if(transporte.referencias_pivote.find((e: any) => e.FACTURA !== null)){
+            if(transporte.referencias_pivote.find((e: RowDataPacket) => e.FACTURA !== null)){
                 transporte.semaforo = "bg-purple-300"; // Factura => morado
-            }else if(transporte.estatus.find((e: any) => e.xt_estatus === "Entregado")){
+            }else if(transporte.estatus.find((e: RowDataPacket) => e.xt_estatus === "Entregado")){
                 transporte.semaforo = "bg-green-300"; // Entregado => verde
-            }else if(transporte.referencias_pivote.find((e: any) => e.CARTAPORTE !== null)){
+            }else if(transporte.referencias_pivote.find((e: RowDataPacket) => e.CARTAPORTE !== null)){
                 transporte.semaforo = "bg-cyan-300"; // Cartaporte => cyan
             }else if(transporte.xt_placa !== null){
                 transporte.semaforo = "bg-blue-200";
-            } else if (transporte.estatus.find((e: any) => e.xt_estatus === "Aceptado") && transporte.clientes.length > 0) {
+            } else if (transporte.estatus.find((e: RowDataPacket) => e.xt_estatus === "Aceptado") && transporte.clientes.length > 0) {
                 transporte.semaforo = "bg-yellow-300"; // origen y destino pero sin clientes => amarillo
-            }else if (transporte.estatus.find((e: any) => e.xt_estatus === "Aceptado")) {
+            }else if (transporte.estatus.find((e: RowDataPacket) => e.xt_estatus === "Aceptado")) {
                 transporte.semaforo = "bg-orange-300";
-            } else if (transporte.estatus.find((e: any) => e.xt_estatus === "Rechazado")) {
+            } else if (transporte.estatus.find((e: RowDataPacket) => e.xt_estatus === "Rechazado")) {
                 transporte.semaforo = "bg-red-500";
             } else {
                 transporte.semaforo = "bg-pink-300"; // por defecto con placa => azul claro
@@ -204,7 +203,7 @@ export async function POST(req: Request) {
 
         connection = await getConnection();
         
-        const [result]: any = await connection.execute(
+        const [result]: [ResultSetHeader, FieldPacket[]] = await connection.execute(
             "INSERT INTO registro_unidades (xt_placa, xt_operador, xt_usuario) VALUES (?, ?, ?)",
             [xt_placa, xt_operador, xt_usuario]
         );
@@ -218,7 +217,7 @@ export async function POST(req: Request) {
 
                 const lineaCaptura = pedimento.split(" ")[0];
 
-                const [resultReferencia]: any = await connection.execute(
+                const [resultReferencia]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
                     "SELECT r.xt_referencia, p.kp_pedimento FROM validacion_pago_pece.referencias r, master_ge.master_pedimentos p WHERE r.XT_LINEA_CAPTURA = ? AND p.xt_referencia = r.XT_REFERENCIA",
                     [lineaCaptura]
                 );
@@ -231,13 +230,13 @@ export async function POST(req: Request) {
         }
 
         // Recuperar el transporte insertado
-        const [newTransporte]: any = await connection.execute(
+        const [newTransporte]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
             "SELECT xn_id, xt_placa, xt_operador, xd_fecha FROM registro_unidades WHERE xn_id = ?",
             [transporteId]
         );
 
         // Recuperar los pedimentos asociados al transporte
-        const [pedimentosAsociados]: any = await connection.execute(
+        const [pedimentosAsociados]: [RowDataPacket[], FieldPacket[]] = await connection.execute(
             "SELECT xt_pedimento, xt_referencia FROM unidades_pedimentos WHERE xn_id = ?",
             [transporteId]
         );
@@ -248,7 +247,7 @@ export async function POST(req: Request) {
             xt_placa: newTransporte[0].xt_placa,
             xt_operador: newTransporte[0].xt_operador,
             xd_fecha: newTransporte[0].xd_fecha,
-            pedimentos: pedimentosAsociados.map((p: any) => ({
+            pedimentos: pedimentosAsociados.map((p: RowDataPacket) => ({
                 xt_pedimento: p.xt_pedimento,
                 xt_referencia: p.xt_referencia,
             })),

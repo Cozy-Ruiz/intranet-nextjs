@@ -1,7 +1,9 @@
 "use client"
-import React, { use, useState } from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const TripticoDELL = () => {
+  const router = useRouter();
   const [transportista, setTransportista] = useState('');
   const [placa, setPlaca] = useState('');
   const [operador, setOperador] = useState('');
@@ -28,7 +30,7 @@ const TripticoDELL = () => {
 
       if (!res.ok) throw new Error("Error al generar el tríptico " + res.status);
       
-      window.location.href = "/api/TripticoDELL";
+      router.push("/api/TripticoDELL");
 
     } catch (err) {
       console.error(err);

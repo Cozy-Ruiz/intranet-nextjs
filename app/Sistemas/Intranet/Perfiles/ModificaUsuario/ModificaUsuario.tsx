@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaFileImport } from "react-icons/fa";
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 
 type SesionInnerData = {
@@ -99,13 +99,6 @@ const ModificaUsuario = () => {
     }, []);
 
     useEffect(() => {
-        if (usuarioModificar) {
-            console.log('Obteniendo informacion de usuario a modificar:', usuarioModificar);
-            cargarDetalle(usuarioModificar);
-        }
-    }, [usuarioModificar]);
-
-    useEffect(() => {
         fetch('/backend/Intranet/Perfiles/catalogoPuestos')
             .then(res => {
                 if (!res.ok) throw new Error('No se pudo obtener el catálogo de puestos');
@@ -122,7 +115,7 @@ const ModificaUsuario = () => {
             });
     }, []);
 
-    const cargarDetalle = (usuario: string) => {
+    const cargarDetalle = useCallback((usuario: string) => {
         if (!usuario) return;
 
         fetch(`/backend/Intranet/Perfiles/detalleUsuario?usuario=${usuario}`)
@@ -163,7 +156,14 @@ const ModificaUsuario = () => {
                         });
                 })
             .catch(err => console.error('Error al obtener detalle:', err));
-    };
+    }, []);
+
+    useEffect(() => {
+        if (usuarioModificar) {
+            console.log('Obteniendo informacion de usuario a modificar:', usuarioModificar);
+            cargarDetalle(usuarioModificar);
+        }
+    }, [usuarioModificar, cargarDetalle]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -247,92 +247,6 @@ const ModificaUsuario = () => {
         }
     };
 
-    const handleImport = () => {
-        const fileInput = document.getElementById('fileInput') as HTMLInputElement;
-        if (fileInput) {
-            fileInput.click(); // Abre el selector de archivos al hacer clic en el icono
-        }
-    };
-
-    // Cambia la función onChange para manejar el archivo seleccionado
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const fileInput = e.target; // Obtener el input de archivo
-        if (fileInput.files && fileInput.files.length > 0) {
-            const file = fileInput.files[0];
-
-            try {
-                // Leer el contenido del archivo como un ArrayBuffer
-                const arrayBuffer = await file.arrayBuffer();
-                const decoder = new TextDecoder('ISO-8859-1', { fatal: true }); // Asegúrate de usar la codificación correcta
-                const text = decoder.decode(arrayBuffer); // Decodifica el ArrayBuffer a texto
-
-                const lines = text.split('\n');
-                const newFormData: any = { ...formData };
-
-                lines.forEach(line => {
-                    const [key, ...rest] = line.split(':');
-                    const value = rest.join(':').trim();
-                    switch (key.trim().toLowerCase()) {
-                        case 'nombres':
-                            newFormData.nombre = value.trim();
-                            break;
-                        case 'apellido paterno':
-                            newFormData.apellidoPaterno = value.trim();
-                            break;
-                        case 'apellido materno':
-                            newFormData.apellidoMaterno = value.trim();
-                            break;
-                        case 'correo':
-                            newFormData.correo = value.trim();
-                            break;
-                        case 'categoria':
-                            newFormData.categoria = value.trim();
-                            break;
-                        case 'rfc':
-                            newFormData.rfc = value.trim();
-                            break;
-                        case 'curp':
-                            newFormData.curp = value.trim();
-                            break;
-                        case 'empresa':
-                            newFormData.categoria === 'Empleado' ? newFormData.grupo = value.trim() : newFormData.empresa = value.trim();
-                            break;
-                        case 'oficina':
-                            newFormData.oficina = value.trim();
-                            break;
-                        case 'puesto':
-                            newFormData.puesto = value.trim();
-                            break;
-                        default:
-                            break;
-                    }
-                });
-
-                setFormData(newFormData);
-
-                if (newFormData.puesto && newFormData.oficina) {
-                    fetch(`/backend/Intranet/Perfiles/jefesDirectosPuesto?puesto=${encodeURIComponent(newFormData.puesto)}&ciudad=${encodeURIComponent(newFormData.oficina)}`)
-                        .then(res => {
-                            if (!res.ok) throw new Error('No se pudo obtener el catálogo de jefes directos');
-                            return res.json();
-                        })
-                        .then(data => {
-                            if (data && data.status === 'success' && Array.isArray(data.data)) {
-                                setJefesDirectosPuesto(data.data);
-                                console.log('Jefes directos obtenidos:', data.data);
-                            }
-                        })
-                        .catch(err => {
-                            console.error('Error al obtener el catálogo de jefes directos:', err);
-                        });
-                }
-            } catch (error) {
-                console.error('Error al leer el archivo:', error);
-                alert('Error al leer el archivo. Asegúrate de que esté en formato UTF-8.');
-            }
-        }
-    };
-
     return (
 
         <div className="min-h-screen flex items-center justify-center p-4 text-white" style={{ backgroundColor: '#2F2F2F' }}>
@@ -372,24 +286,10 @@ const ModificaUsuario = () => {
 
                 <div className="border-t border-[#007cbd] my-4"></div>
 
-                {/* Icono de importación de archivo 
-                <div className="flex flex-col items-end text-white m-4">
-                    <label className="flex items-center cursor-pointer">
-                        <input 
-                            id="fileInput"
-                            type="file" 
-                            className="hidden" // Oculta el input
-                            onChange={handleFileChange} // Cambia a handleFileChange
-                        />
-                        <FaFileImport className='text-[#007cbd] w-6 h-6' onClick={handleImport} />
-                    </label>
-                </div>
-                */}
-                
                 <div className="flex flex-col col-span-1 md:col-span-2 items-center m-10">
                     <label className="font-medium mb-1">Foto</label>
                     {formData.foto ? (
-                        <img src={`https://escalante.com.mx/Sistemas/INTRANET_GEA/ComunicacionInterna/Personal/${formData.foto}`} alt="Foto del usuario" className="w-32 h-32 rounded" />
+                        <Image src={`https://escalante.com.mx/Sistemas/INTRANET_GEA/ComunicacionInterna/Personal/${formData.foto}`} alt="Foto del usuario" width={128} height={128} unoptimized className="w-32 h-32 rounded" />
                     ) : (
                         <span>No hay foto</span>
                     )}

@@ -1,6 +1,19 @@
 import React from 'react'
+import type { Operadores } from '../types/transportes'
 
-const OperadorForm = ({ operadores, handleAddOperador, handleDeleteOperador, setNombres, setApellidoPaterno, setApellidoMaterno, nombres, apellidoPaterno, apellidoMaterno }: any) => {
+interface OperadorFormProps {
+  operadores: Operadores[];
+  handleAddOperador: (nombres: string, paterno: string, materno: string) => Promise<void>;
+  handleDeleteOperador: (operador: string) => Promise<void>;
+  setNombres: (value: string) => void;
+  setApellidoPaterno: (value: string) => void;
+  setApellidoMaterno: (value: string) => void;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+}
+
+const OperadorForm = ({ operadores, handleAddOperador, handleDeleteOperador, setNombres, setApellidoPaterno, setApellidoMaterno, nombres, apellidoPaterno, apellidoMaterno }: OperadorFormProps) => {
   return (
     <div>
         <h2 className="text-xl font-bold text-center mb-4">Agregar Operador</h2>
@@ -31,7 +44,7 @@ const OperadorForm = ({ operadores, handleAddOperador, handleDeleteOperador, set
 
         <h2 className="text-xl font-bold text-center mt-6">Operadores Actuales</h2>
         <ul className="mt-4">
-            {operadores.map((operador: any) => (
+            {operadores.map((operador: Operadores) => (
                 <li key={operador.xt_operador} className="flex justify-between items-center p-2 border-b">
                     <span>{operador.xt_operador}</span>
                     <button
