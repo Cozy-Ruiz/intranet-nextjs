@@ -2,7 +2,6 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { FiDownload } from 'react-icons/fi';
-import ExcelJS from 'exceljs-community';
 
 type IncidenciaTransporte = {
   id: number;
@@ -787,6 +786,7 @@ export default function TableroCargueros() {
 
     try {
       setExporting(true);
+      const { default: ExcelJS } = await import('exceljs-community/dist/exceljs.min.js');
       const params = new URLSearchParams();
       params.set('desde', exportDesde);
       params.set('hasta', exportHasta);
